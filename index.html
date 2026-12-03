@@ -1298,7 +1298,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 251126.174420</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 031226.195657</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -9466,6 +9466,59 @@ function extrairNumerosDoQr(texto){
   return out;
 }
 
+
+// ===== FEEDBACK SONORO + VISUAL DO LEITOR DE QR (bip agudo = OK / bip grave = erro) =====
+const _QR_IMG_OK = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgOCkiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLW9wYWNpdHk9Ii40NSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMDQiIHN0cm9rZS13aWR0aD0iMTYiLz48cGF0aCBkPSJNNjggMTMyIEwxMDggMTcyIEwxOTAgODQiIHN0cm9rZS13aWR0aD0iMzAiLz48L2c+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMDQiIHN0cm9rZT0iIzJmOWUxYSIgc3Ryb2tlLXdpZHRoPSIxNiIvPjxwYXRoIGQ9Ik02OCAxMzIgTDEwOCAxNzIgTDE5MCA4NCIgc3Ryb2tlPSIjMmY5ZTFhIiBzdHJva2Utd2lkdGg9IjMwIi8+PC9nPjwvc3ZnPg==';
+const _QR_IMG_ERRO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgOCkiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLW9wYWNpdHk9Ii40NSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMDQiIHN0cm9rZS13aWR0aD0iMTYiLz48cGF0aCBkPSJNODIgODIgTDE3NCAxNzQgTTE3NCA4MiBMODIgMTc0IiBzdHJva2Utd2lkdGg9IjI4Ii8+PC9nPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTA0IiBzdHJva2U9IiNiMDE4MGMiIHN0cm9rZS13aWR0aD0iMTYiLz48cGF0aCBkPSJNODIgODIgTDE3NCAxNzQgTTE3NCA4MiBMODIgMTc0IiBzdHJva2U9IiNiMDE4MGMiIHN0cm9rZS13aWR0aD0iMjgiLz48L2c+PC9zdmc+';
+let _qrAudioCtx = null;
+function _qrAudioInit(){
+  try{
+    if(!_qrAudioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) _qrAudioCtx = new AC();
+    }
+    if(_qrAudioCtx && _qrAudioCtx.state === 'suspended') _qrAudioCtx.resume();
+  }catch(e){}
+}
+function _qrTom(freq, dur, tipo, vol, atraso){
+  try{
+    _qrAudioInit();
+    if(!_qrAudioCtx) return;
+    const t0 = _qrAudioCtx.currentTime + (atraso||0);
+    const osc = _qrAudioCtx.createOscillator();
+    const gain = _qrAudioCtx.createGain();
+    osc.type = tipo; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    gain.gain.setValueAtTime(vol, t0 + dur - 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(_qrAudioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+function _qrBipOk(){ _qrTom(1800, 0.14, 'sine', 0.5); }                                   // agudo, curto
+function _qrBipErro(){ _qrTom(180, 0.40, 'square', 0.35); }                               // grave, mais longo
+function _qrIconeFlash(ok){
+  try{
+    if(!document.getElementById('qrFlashStyle')){
+      const st = document.createElement('style'); st.id = 'qrFlashStyle';
+      st.textContent = '@keyframes qrFlashAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:.8;transform:translate(-50%,-50%) scale(1)}70%{opacity:.8;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}';
+      document.head.appendChild(st);
+    }
+    const old = document.getElementById('qrFlashIcone'); if(old) old.remove();
+    const img = document.createElement('img');
+    img.id = 'qrFlashIcone'; img.alt = ''; img.src = ok ? _QR_IMG_OK : _QR_IMG_ERRO;
+    img.style.cssText = 'position:fixed;left:50%;top:50%;width:min(46vmin,240px);height:auto;z-index:99999;pointer-events:none;opacity:0;animation:qrFlashAnim '+(ok?'.75s':'.95s')+' ease-out forwards';
+    document.body.appendChild(img);
+    setTimeout(()=>{ try{ img.remove(); }catch(e){} }, ok ? 800 : 1000);
+  }catch(e){}
+}
+function _qrSinal(ok){
+  if(ok) _qrBipOk(); else _qrBipErro();
+  _qrIconeFlash(ok);
+  try{ if(navigator.vibrate) navigator.vibrate(ok ? 60 : [120,60,120]); }catch(e){}
+}
+
 function _qrSetStatus(msg, cor){
   const el = document.getElementById('qrScanStatus');
   if(el){ el.textContent = msg||''; el.style.color = cor||'#8b93a7'; }
@@ -9495,6 +9548,7 @@ async function _qrPedirCamera(){
 }
 
 async function abrirScannerQrPedido(){
+  _qrAudioInit();
   if(!usuarioLogado){
     try{ mostrarAlerta('Faça login para usar o leitor de QR.', {tipo:'aviso'}); }catch(e){}
     return;
@@ -9638,6 +9692,7 @@ async function _qrOnDetect(texto){
   const nums = extrairNumerosDoQr(texto);
   if(!nums.length){
     _qrSetStatus('QR sem número válido — tente de novo', '#ff6b6b');
+    _qrSinal(false);
     try{ if(typeof _alToast==='function') _alToast('📷 QR sem número de pedido'); }catch(e){}
     setTimeout(()=>{ _qrBusy = false; }, 900);
     return;
@@ -9663,6 +9718,7 @@ async function adicionarPedidoViaQr(numRaw, opts){
     const cor = tipo==='sucesso' ? '#3dcc8a' : (tipo==='aviso' ? '#f0c14a' : '#ff6b6b');
     try{ _qrSetStatus(msg, cor); }catch(e){}
     if(continuo){
+      _qrSinal(tipo==='sucesso');
       try{ if(typeof _alToast==='function') _alToast(msg); }catch(e){}
       return;
     }
