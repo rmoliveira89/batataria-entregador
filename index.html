@@ -1319,7 +1319,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 041226.232801</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 041226.234032</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2389,7 +2389,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 </div>
 </div>
 <div id="viewTurnos">
-<div id="filtroTurnoBar" class="filtro-turno-bar"><button type="button" class="btn small" id="btnToggleRotasPedidos" onclick="toggleRotasPedidos()" style="font-size:11px;padding:7px 10px;margin-left:auto">🧭 Mostrar rotas</button></div>
+<div id="filtroTurnoBar" class="filtro-turno-bar"><button type="button" class="btn small" id="btnToggleRotasPedidos" onclick="toggleRotasPedidos()" style="font-size:11px;padding:7px 10px;margin-left:auto">🧭 Separar por rotas</button></div>
 <div class="turno-header almoco" onclick="toggleTurno('almoco')">
 <div style="display:flex;align-items:center;gap:8px;"><h2><i class=uii-sun></i> ALMOÇO</h2><span id="countAlmoco" class="count">0</span></div>
 <span id="iconAlmoco"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar</span>
@@ -13761,20 +13761,45 @@ function toggleRotasPedidos(){
   try{ localStorage.setItem('bat_rotas_pedidos', mostrarRotasPedidos ? '1' : '0'); }catch(e){}
   try{ render(); }catch(e){ console.warn('toggleRotasPedidos', e); }
 }
-/** Lista simples de cards (sem rotas). Se houver mais de um dia, separa por data. */
-function _htmlPedidosSemRotas(lista, ordFn){
+/** Linha fina de pedido: "#nº - nome - endereço" (cor do turno). Toque abre o card completo. */
+function _htmlLinhaPedido(p){
+  const e = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const t = _classeTurnoCard(p);
+  return '<div class="pbn-linha'+t+'" onclick="pbnAbrirModalCard(\''+String(p.id).replace(/[^\w-]/g,'')+'\')">'
+    + '<b>#'+e(p.numero_pedido||'?')+'</b><span class="pl-sep">-</span>'
+    + '<span class="pl-nome">'+e(p.cliente_nome||'—')+'</span><span class="pl-sep">-</span>'
+    + '<span class="pl-end">'+e(p.cliente_endereco||'Sem endereço')+'</span></div>';
+}
+/** Aba Pedidos do entregador: LISTA separada por DIA (dias fixos). Botão liga/desliga a separação por ROTA dentro de cada dia. */
+function _htmlListaPedidos(lista, ordFn, porRotas){
   const porData = {};
   (lista||[]).forEach(p=>{ const d = p.data || ''; (porData[d] = porData[d] || []).push(p); });
   const datas = Object.keys(porData).sort().reverse();
-  return datas.map(d=>{
-    const pedidos = porData[d];
+  const hoje = getHojeSP();
+  const pedidosOrdenados = pedidos => {
     let itens = montarItensAgrupados(pedidos);
     if(typeof ordFn === 'function') itens = ordFn(itens);
-    const cards = itens.map((it,i)=> it.tipo==='grupo' ? cardGrupoPedidos(it) : cardPedido(it.pedido,i,pedidos)).join('');
-    const cab = datas.length > 1
-      ? '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 12px 4px;padding:4px 2px;border-bottom:1px solid #2c3340;font-size:12px;font-weight:900;color:#6ab7ff"><span>'+formatarDataBR(d)+'</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+itens.length+' entrega(s)</span></div>'
-      : '';
-    return cab + wrapPedidosGrid(cards);
+    const out = [];
+    itens.forEach(it=>{ if(it.tipo==='grupo') (it.pedidos||[]).forEach(p=>out.push(p)); else if(it.pedido) out.push(it.pedido); });
+    return out;
+  };
+  return datas.map(d=>{
+    const pedidos = porData[d];
+    const nEnt = montarItensAgrupados(pedidos).length;
+    const cab = '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 12px 4px;padding:4px 2px;border-bottom:1px solid #2c3340;font-size:12px;font-weight:900;color:#6ab7ff"><span>'
+      + formatarDataBR(d) + (d===hoje ? ' · Hoje' : '') + '</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+nEnt+' entrega(s)</span></div>';
+    let corpo = '';
+    if(porRotas){
+      const rotas = _ordenarRotasExibicao(getRotasByEntregador(pedidos, { uniao: true }));
+      corpo = rotas.map(r=>{
+        const titulo = r.uniao ? ('🔗 ROTA UNIDA - ' + r.horario) : (r.avulsa ? ('ROTA AVULSA - ' + r.horario) : ('ROTA - ' + r.horario));
+        const linhas = pedidosOrdenados(r.pedidos).map(_htmlLinhaPedido).join('');
+        return '<div style="margin:8px 12px 2px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f0c14a;padding:2px 2px 3px"><span>'+titulo+'</span><span style="color:#8b93a7;font-weight:700">'+montarItensAgrupados(r.pedidos).length+' entrega(s)</span></div>'+linhas+'</div>';
+      }).join('');
+    } else {
+      corpo = '<div style="margin:4px 12px 0">' + pedidosOrdenados(pedidos).map(_htmlLinhaPedido).join('') + '</div>';
+    }
+    return cab + corpo;
   }).join('');
 }
 
@@ -13795,7 +13820,7 @@ function _atualizarBarraFiltroTurno(){
   if(ehAdmin) filtroTurnoPedidos = '';                 // admin usa o filtro TURNO da pesquisa (sem barra duplicada)
   bar.style.display = (naAba && !ehAdmin) ? 'flex' : 'none';
   const br = document.getElementById('btnToggleRotasPedidos');
-  if(br){ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Mostrar rotas'; br.className = 'btn small' + (mostrarRotasPedidos ? ' primary' : ''); br.style.marginLeft = 'auto'; }
+  if(br){ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Separar por rotas'; br.className = 'btn small' + (mostrarRotasPedidos ? ' primary' : ''); br.style.marginLeft = 'auto'; }
   const vt = document.getElementById('viewTurnos');
   if(vt) vt.classList.toggle('cor-turno', naAba);
 }
@@ -14029,7 +14054,7 @@ function render(){
    if(!naRota){
      // Aba Pedidos: sem menus Almoço/Jantar — uma lista só (agrupada por ROTA), cards coloridos pelo turno
      const _confTodos = jantarConf.concat(almocoConf);
-     document.getElementById('listaJantarConfirmado').innerHTML = _confTodos.length ? (mostrarRotasPedidos ? renderItensGridPorRotas(_confTodos, _ordConf) : _htmlPedidosSemRotas(_confTodos, _ordConf)) : '';
+     document.getElementById('listaJantarConfirmado').innerHTML = _confTodos.length ? _htmlListaPedidos(_confTodos, _ordConf, mostrarRotasPedidos) : '';
      document.getElementById('listaAlmocoConfirmado').innerHTML = '';
    }
    const nJ = naRota ? (jantarPendItens.length + almocoPendItens.length) : (jantarConfItens.length + almocoConfItens.length);
@@ -21100,7 +21125,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
 
   /* ---------- busca por nº na aba Pedidos (todos os usuários): período, paginação e resultados separados por dia ---------- */
   let tokBusca = 0, timerBusca = null, resultados = [], pagina = 1, periodo = '30d', turnoFiltro = '';
-  const POR_PAG = 24;
+  const porPag = () => (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster) ? 24 : 50;   // entregador: 50 por página
   const NOMES_DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
   const moeda = v => 'R$ ' + (Number(v)||0).toFixed(2).replace('.', ',');
   function _addDiasISO(iso, n){ const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
@@ -21151,14 +21176,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     return '📅 ' + (isNaN(d) ? '' : NOMES_DOW[d.getDay()]+' ') + base + tag;
   }
   const ehAdminBusca = () => !!(typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster);
-  /** Entregador: linha fina "nº - nome - endereço" (cor do turno); toque abre o card completo */
-  function linhaFina(p){
-    const t = (typeof _classeTurnoCard === 'function') ? _classeTurnoCard(p) : '';
-    return '<div class="pbn-linha'+t+'" onclick="pbnAbrirModalCard(\''+String(p.id).replace(/[^\w-]/g,'')+'\')">'
-      + '<b>#'+esc(p.numero_pedido||'?')+'</b><span class="pl-sep">-</span>'
-      + '<span class="pl-nome">'+esc(p.cliente_nome||'—')+'</span><span class="pl-sep">-</span>'
-      + '<span class="pl-end">'+esc(p.cliente_endereco||'Sem endereço')+'</span></div>';
-  }
+  const linhaFina = p => _htmlLinhaPedido(p);
   function htmlPorDia(rows){
     const g = {};
     rows.forEach(p=>{ (g[p.data] = g[p.data] || []).push(p); });
@@ -21192,7 +21210,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   const consultaAtiva = () => !!(termoAtual() || diaAtual() || turnoFiltro || (periodo === 'custom' && ($('pbnDe')||{}).value && ($('pbnAte')||{}).value));
   /** turno do pedido: o mesmo critério dos cards (campo turno/período ou horário do pedido x horários configurados) */
   function turnoDe(p){ try{ return getTurno(p); }catch(e){ return ''; } }
-  const totalPaginas = () => Math.max(1, Math.ceil(resultados.length / POR_PAG));
+  const totalPaginas = () => Math.max(1, Math.ceil(resultados.length / porPag()));
   function intervaloBusca(){
     const hoje = getHojeSP();
     const dia = diaAtual(); if(dia) return [dia, dia];
@@ -21215,11 +21233,11 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     const box = $('pbnResultado'); if(!box) return;
     const tot = totalPaginas();
     if(pagina > tot) pagina = tot;
-    const ini = (pagina-1) * POR_PAG;
-    const fatia = resultados.slice(ini, ini + POR_PAG);
+    const ini = (pagina-1) * porPag();
+    const fatia = resultados.slice(ini, ini + porPag());
     if(!resultados.length){ box.innerHTML = '<div style="text-align:center;color:#8b93a7;font-size:12px;padding:16px 0">Nenhum pedido encontrado</div>'; return; }
     let nav = '';
-    if(resultados.length > POR_PAG){
+    if(resultados.length > porPag()){
       nav = '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-size:12px;color:#8b93a7">'
         + '<button type="button" class="btn small" onclick="pbnPagina(-1)" '+(pagina<=1?'disabled':'')+' style="padding:8px 12px"><i class=uii-sreverse></i> Anterior</button>'
         + '<span>Página <b style="color:#e6e8ef">'+pagina+'</b> de '+tot+'</span>'
@@ -21273,7 +21291,8 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   };
   window.pbnFecharModalCard = function(){ const m = document.getElementById('pbnModalCard'); if(m) m.remove(); };
   window.pbnAbrirModalCard = function(id){
-    const p = resultados.find(x=>String(x.id).replace(/[^\w-]/g,'')===String(id));
+    const _eq = x=>String(x.id).replace(/[^\w-]/g,'')===String(id);
+    const p = resultados.find(_eq) || (typeof todosPedidos !== 'undefined' ? todosPedidos.find(_eq) : null);
     if(!p) return;
     window.pbnFecharModalCard();
     let card = '';
