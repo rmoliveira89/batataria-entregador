@@ -83,6 +83,26 @@ input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2c3340;b
 .turno-header{display:flex;justify-content:space-between;align-items:center;margin:20px 12px 8px;padding:12px 14px;border-radius:12px;cursor:pointer}
 .turno-header.jantar{background:#1e1a2e;border:1px solid #3a2e5a}
 .turno-header.almoco{background:#1f1c12;border:1px solid #5a4a2a}
+
+/* ===== Cores por turno nos cards (aba Pedidos + pesquisa): ALMOÇO = laranja, JANTAR = azul ===== */
+#viewTurnos.cor-turno .pedido-mini.turno-alm,#viewTurnos.cor-turno .pedido-mini.ok.turno-alm,#pbnResultado .pedido-mini.turno-alm,#pbnResultado .pedido-mini.ok.turno-alm{background:#1c1c12;border-color:#5a4a2a !important}
+#viewTurnos.cor-turno .pedido-mini.turno-jan,#viewTurnos.cor-turno .pedido-mini.ok.turno-jan,#pbnResultado .pedido-mini.turno-jan,#pbnResultado .pedido-mini.ok.turno-jan{background:#1a1e2a;border-color:#2a3a5a !important}
+#viewTurnos.cor-turno .pedido-mini.turno-alm.master-click:hover,#pbnResultado .pedido-mini.turno-alm.master-click:hover{border-color:#8a6f3a !important}
+#viewTurnos.cor-turno .pedido-mini.turno-jan.master-click:hover,#pbnResultado .pedido-mini.turno-jan.master-click:hover{border-color:#4a6a9a !important}
+.filtro-turno-bar{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 12px 0;justify-content:flex-end}
+.filtro-turno-bar .ftb-lab{font-size:10px;color:#8b93a7;font-weight:800;margin-right:2px}
+
+/* ===== Pesquisa do entregador: linhas finas (nº - nome - endereço), cor = turno; clique abre o card ===== */
+.pbn-linha{display:flex;align-items:center;gap:6px;padding:8px 10px;margin:4px 0;border-radius:8px;border:1px solid #2c3340;background:#161a22;cursor:pointer;font-size:12px;color:#e6e8ef;min-width:0}
+.pbn-linha b{flex:0 0 auto;color:#fff}
+.pbn-linha .pl-sep{flex:0 0 auto;color:#8b93a7}
+.pbn-linha .pl-nome{flex:0 1 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbn-linha .pl-end{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aab2c5}
+.pbn-linha.turno-alm{background:#1c1c12;border-color:#5a4a2a}
+.pbn-linha.turno-jan{background:#1a1e2a;border-color:#2a3a5a}
+.pbn-linha:active{filter:brightness(1.25)}
+#pbnModalCard .pedido-mini.turno-alm,#pbnModalCard .pedido-mini.ok.turno-alm{background:#1c1c12;border-color:#5a4a2a !important}
+#pbnModalCard .pedido-mini.turno-jan,#pbnModalCard .pedido-mini.ok.turno-jan{background:#1a1e2a;border-color:#2a3a5a !important}
 .turno-header .count{font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:3px 8px;border-radius:999px;color:#8b93a7}
 .sub-header{display:flex;justify-content:space-between;align-items:center;margin:10px 12px 6px 22px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:700}
 .sub-header.pendente{background:#1c1c1c;border:1px solid #2c3340;color:#c0c0c0}
@@ -188,6 +208,7 @@ body.ifood-modal-open{
 .list-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#0e1118;border:1px solid #2c3340;border-radius:8px;margin-bottom:6px}
 .rota-ctrl{display:flex;gap:4px;flex-wrap:wrap}
 .grid.master3{grid-template-columns:repeat(3,1fr)}
+.grid.master4{grid-template-columns:repeat(4,1fr)}
 .master-ent-header{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 6px;padding:12px 14px;border-radius:12px;cursor:pointer;border:1px solid #2c3340;background:#161a22}
 .master-ent-header.espera{background:#1c1c12;border-color:#5a4a2a}
 .master-ent-header.com-pedidos{background:#1a1e2a;border-color:#2a3a5a}
@@ -1298,7 +1319,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 031226.195657</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 041226.232801</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -1548,6 +1569,7 @@ Pedidos <b>finalizados</b> em <b style="color:#ff6b6b">DINHEIRO</b> que ainda n�
 <button class="tab" id="tabBtnEnderecos" onclick="trocarAba('enderecos')"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMzIgOCBDNDEuNCA4IDQ5IDE1LjYgNDkgMjUgQzQ5IDM3LjUgMzIgNTYgMzIgNTYgQzMyIDU2IDE1IDM3LjUgMTUgMjUgQzE1IDE1LjYgMjIuNiA4IDMyIDggWiIgc3Ryb2tlPSIjMkRENEJGIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjMyIiBjeT0iMjUiIHI9IjYiIHN0cm9rZT0iIzJERDRCRiIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-pin" style="width:11px;height:11px;vertical-align:-2px;object-fit:contain;"/> Endereços</button>
 <button class="tab" id="tabBtnAlertas" onclick="trocarAba('alertas')"><i class=uii-smegaphone></i> Alertas</button>
 <button class="tab" id="tabBtnMapa" onclick="trocarAba('mapa')"><i class=uii-map></i> Mapa</button>
+<button class="tab" id="tabBtnPremios" onclick="trocarAba('premios')">🎁 Prêmios</button>
 </div>
 <div id="abaSupabase">
 <label>Supabase URL</label><input id="cfgUrl" style="margin:6px 0 10px"/>
@@ -1695,6 +1717,51 @@ Cadastre <b style="color:#f0c14a">mensagens prontas</b> para o botão <b style="
 <div id="alCfgLista" style="display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto"></div>
 <button class="btn" style="width:100%;margin-top:8px;padding:10px;font-size:12px" onclick="alCfgRestaurarPadroes()"><i class=uii-sundo></i> Restaurar padrões</button>
 </div>
+<div id="abaPremios" style="display:none">
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button class="tab active" id="prmSubBtnCadastro" onclick="prmSub('cadastro')">🎁 Cadastro de prêmios</button>
+<button class="tab" id="prmSubBtnGanhos" onclick="prmSub('ganhos')">🏆 Prêmios ganhos</button>
+</div>
+<div id="prmAviso" style="display:none;margin-bottom:12px;padding:10px;background:#0e1118;border:1px solid #f0c14a;border-radius:8px;font-size:11px;color:#8b93a7;line-height:1.45">
+<b style="color:#f0c14a">Tabelas de prêmios ainda não existem no Supabase.</b> Rode o SQL abaixo no SQL Editor e toque em atualizar:
+<pre id="prmSqlCode" style="color:#fff;white-space:pre-wrap;font-size:10px;margin:8px 0;max-height:180px;overflow:auto"></pre>
+<button class="btn small" onclick="prmCopiarSql()">📋 Copiar SQL</button>
+</div>
+<div id="prmCadastro">
+<div style="font-size:11px;color:#8b93a7;margin-bottom:10px;line-height:1.4">Cadastre os <b style="color:#f0c14a">prêmios</b> que podem aparecer na raspadinha. O <b style="color:#f0c14a">código</b> é gerado automaticamente, é único e não pode ser editado; é o que o outro app usa para gerar o prêmio do cliente. Salvo na tabela <b style="color:#f0c14a">premios</b>.</div>
+<div style="padding:10px;background:#0e1118;border:1px solid #2c3340;border-radius:10px;margin-bottom:12px">
+<label style="font-size:11px;color:#f0c14a;font-weight:700">Código do prêmio (gerado automaticamente)</label>
+<input id="prmCodigo" readonly tabindex="-1" placeholder="Será gerado ao salvar" autocomplete="off" style="margin:6px 0 10px;opacity:.75;cursor:not-allowed;font-weight:800;letter-spacing:.04em"/>
+<label style="font-size:11px;color:#f0c14a;font-weight:700">Descrição</label>
+<input id="prmDescricao" maxlength="120" placeholder="Ex.: Porção de batata grátis no próximo pedido" autocomplete="off" style="margin:6px 0 10px" onkeydown="if(event.key==='Enter') prmSalvar()"/>
+<div style="display:flex;gap:8px">
+<button class="btn" id="prmBtnCancelar" style="display:none;flex:1;padding:12px" onclick="prmCancelar()">Cancelar</button>
+<button class="btn primary" id="prmBtnSalvar" style="flex:1;padding:12px;font-weight:900" onclick="prmSalvar()">+ Adicionar</button>
+</div>
+<div id="prmStatus" style="font-size:11px;color:#8b93a7;text-align:center;margin-top:8px;min-height:14px"></div>
+</div>
+<div id="prmLista" style="display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto"></div>
+</div>
+<div id="prmGanhos" style="display:none">
+<div style="font-size:11px;color:#8b93a7;margin-bottom:10px;line-height:1.4">Prêmios <b style="color:#f0c14a">ganhos pelos clientes</b> (gerados pelo outro app, tabela <b style="color:#f0c14a">premios_ganhos</b>). Aqui você acompanha e marca quando o prêmio for <b style="color:#f0c14a">resgatado</b>.</div>
+<div style="display:flex;gap:8px;margin-bottom:8px">
+<input id="prmBusca" placeholder="Buscar cliente, endereço, pedido ou código..." oninput="prmBuscaDigitou()" style="flex:1;min-width:0"/>
+<button class="btn" onclick="prmCarregarGanhos(true)" title="Atualizar lista">⟳</button>
+</div>
+<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+<button class="tab active" id="prmFiltroTodos" onclick="prmFiltrar('todos')">Todos</button>
+<button class="tab" id="prmFiltroPendentes" onclick="prmFiltrar('pendentes')">Não resgatados</button>
+<button class="tab" id="prmFiltroResgatados" onclick="prmFiltrar('resgatados')">Resgatados</button>
+</div>
+<div id="prmGanhosStatus" style="font-size:11px;color:#8b93a7;margin-bottom:8px;min-height:14px"></div>
+<div id="prmGanhosLista" style="display:flex;flex-direction:column;gap:8px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
+<button class="btn" id="prmPrev" onclick="prmPagina(-1)">‹ Anterior</button>
+<span id="prmPagInfo" style="font-size:12px;color:#8b93a7;text-align:center"></span>
+<button class="btn" id="prmNext" onclick="prmPagina(1)">Próxima ›</button>
+</div>
+</div>
+</div>
 <div id="abaFuncoes" style="display:none">
 <div style="font-size:11px;color:#8b93a7;margin-bottom:12px;line-height:1.4">
 Controle quais <b style="color:#f0c14a">abas</b> e o botão <b style="color:#f0c14a"><i class=uii-schart-line></i> Relatórios</b> (cabeçalho) cada entregador vê no app. Marque para exibir e desmarque para ocultar. Salvo na tabela <b style="color:#f0c14a">entregadores</b> (coluna <code style="color:#f0c14a">abas_visiveis</code>).
@@ -1839,6 +1906,21 @@ Configure os <b style="color:#f0c14a">horários de turno e bloqueio</b>. Salvo n
 <p style="font-size:10px;color:#5a657a;margin:12px 0 0;line-height:1.35;text-align:center">
   O pedido é finalizado ao tocar em Confirmar. Se a internet falhar, a confirmação fica na fila e sincroniza depois.
 </p>
+</div>
+</div>
+
+<!-- MODAL PEDIDO COMPLETO (somente admin, aba Pedidos): dados do pedido + itens da comanda (tabela pedidos_entrega_itens) -->
+<div id="modalPedidoCompleto" class="overlay" style="display:none;z-index:270" onclick="if(event.target===this) fecharPedidoCompleto()">
+<div class="card" style="width:100%;max-width:560px;max-height:92vh;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+<h3 id="pcTitulo" style="margin:0;color:#f0c14a">Pedido completo</h3>
+<button class="btn" onclick="fecharPedidoCompleto()"><i class=uii-sclose></i></button>
+</div>
+<div id="pcConteudo"></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn blue" id="pcBtnAcoes" style="flex:1" onclick="pcAbrirAcoes()">Ações do pedido</button>
+<button class="btn" style="flex:1" onclick="fecharPedidoCompleto()">Fechar</button>
+</div>
 </div>
 </div>
 
@@ -2203,6 +2285,11 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <button class="btn primary small" id="btnEntHoje" onclick="setFiltroEntregador('hoje')" style="font-size:11px;padding:8px 12px">Hoje</button>
 <button class="btn small" id="btnEntOntem" onclick="setFiltroEntregador('ontem')" style="font-size:11px;padding:8px 12px">Ontem</button>
 <input type="date" id="inputDataEnt" onchange="setFiltroEntregador('data')" style="width:auto;padding:8px 10px;border-radius:10px;border:1px solid #2c3340;background:#0e1118;color:#fff;font-size:12px"/>
+<button class="btn small" id="btnEntPeriodo" onclick="togglePeriodoPedidos()" style="font-size:11px;padding:8px 12px">📆 Período</button>
+</div>
+<div id="periodoPedidosBox" style="display:none;gap:8px;flex-wrap:wrap;margin-top:8px">
+<label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">De<input type="date" id="periodoDe" onchange="periodoMudou()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
+<label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">Até<input type="date" id="periodoAte" onchange="periodoMudou()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
 </div>
 </div>
 
@@ -2270,35 +2357,39 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <div class="stat"><b id="stPendente">0</b><span>Pendentes</span></div>
 <div class="stat"><b id="stCodigo">0</b><span>Confirmados</span></div>
 <div class="stat" id="statEspera" style="display:none"><b id="stEspera">0</b><span>Em espera</span></div>
+<div class="stat" id="statTotal" style="display:none"><b id="stTotal">0</b><span>Entregas</span></div>
 </div>
 <!-- Visão Master: Em espera + abas por entregador -->
 <div id="viewMasterEntregadores" style="display:none;margin:0 0 8px"></div>
 <div id="viewPedidosBuscaNum" style="display:none;margin:8px 12px 0">
 <div class="card" style="margin:0;padding:10px 12px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-<div style="font-size:12px;color:#6ab7ff;font-weight:900"><i class=uii-ssearch-alt></i> BUSCAR PEDIDO <span style="font-size:10px;color:#8b93a7;font-weight:700">(nº, nome ou endereço)</span></div>
+<div style="font-size:12px;color:#6ab7ff;font-weight:900"><i class=uii-ssearch-alt></i> BUSCAR PEDIDO <span style="font-size:10px;color:#8b93a7;font-weight:700">(nº, nome, endereço ou data)</span></div>
 <span id="pbnStatus" style="font-size:10px;color:#8b93a7"></span>
 </div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-<input id="buscaNumPedido" type="search" inputmode="search" autocomplete="off" placeholder="Nº do pedido, nome ou endereço" oninput="pbnDigitou()" onkeydown="if(event.key==='Enter'){pbnDigitou();}" style="flex:1;min-width:160px;padding:10px 12px;border-radius:10px;border:1px solid #2c3340;background:#0e1118;color:#fff;font-size:14px"/>
+<input id="buscaNumPedido" type="search" inputmode="search" autocomplete="off" placeholder="Nº do pedido, nome, endereço ou data (25/11)" oninput="pbnDigitou()" onkeydown="if(event.key==='Enter'){pbnDigitou();}" style="flex:1;min-width:160px;padding:10px 12px;border-radius:10px;border:1px solid #2c3340;background:#0e1118;color:#fff;font-size:14px"/>
 <button type="button" class="btn small" onclick="pbnLimpar()" style="font-size:11px;padding:9px 10px"><i class=uii-sclose></i></button>
 </div>
-<div style="font-size:10px;color:#8b93a7;font-weight:800;margin:10px 0 5px">PERÍODO</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button type="button" class="btn small" data-pbn-per="hoje" onclick="pbnPeriodo('hoje')" style="font-size:11px;padding:7px 10px">Hoje</button>
-<button type="button" class="btn small" data-pbn-per="7d" onclick="pbnPeriodo('7d')" style="font-size:11px;padding:7px 10px">7 dias</button>
-<button type="button" class="btn small primary" data-pbn-per="30d" onclick="pbnPeriodo('30d')" style="font-size:11px;padding:7px 10px">30 dias</button>
-<button type="button" class="btn small" data-pbn-per="tudo" onclick="pbnPeriodo('tudo')" style="font-size:11px;padding:7px 10px">Tudo</button>
-<button type="button" class="btn small" data-pbn-per="custom" onclick="pbnPeriodo('custom')" style="font-size:11px;padding:7px 10px"><i class=uii-scalendar-2></i> Período</button>
+<div style="font-size:10px;color:#8b93a7;font-weight:800;margin:10px 0 5px">DATA <span style="font-weight:700">(todos os pedidos de um dia)</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+<button type="button" class="btn small" onclick="pbnDiaSoma(-1)" title="Dia anterior" style="font-size:13px;padding:6px 11px">‹</button>
+<input type="date" id="pbnDia" onchange="pbnDiaMudou()" title="Escolher o dia" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark">
+<button type="button" class="btn small" onclick="pbnDiaSoma(1)" title="Próximo dia" style="font-size:13px;padding:6px 11px">›</button>
+<button type="button" class="btn small" onclick="pbnDiaAtalho('hoje')" style="font-size:11px;padding:7px 10px">Hoje</button>
+<button type="button" class="btn small" onclick="pbnDiaAtalho('ontem')" style="font-size:11px;padding:7px 10px">Ontem</button>
 </div>
-<div id="pbnCustom" style="display:none;gap:8px;flex-wrap:wrap;margin-top:8px">
-<label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">De<input type="date" id="pbnDe" onchange="pbnData()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
-<label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">Até<input type="date" id="pbnAte" onchange="pbnData()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
+<div style="font-size:10px;color:#8b93a7;font-weight:800;margin:10px 0 5px">TURNO</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button type="button" class="btn small primary" data-pbn-turno="" onclick="pbnTurno('')" style="font-size:11px;padding:7px 10px">Todos</button>
+<button type="button" class="btn small" data-pbn-turno="almoco" onclick="pbnTurno('almoco')" style="font-size:11px;padding:7px 10px"><i class=uii-sun></i> Almoço</button>
+<button type="button" class="btn small" data-pbn-turno="jantar" onclick="pbnTurno('jantar')" style="font-size:11px;padding:7px 10px"><i class=uii-moon></i> Jantar</button>
 </div>
 <div id="pbnResultado"></div>
 </div>
 </div>
 <div id="viewTurnos">
+<div id="filtroTurnoBar" class="filtro-turno-bar"><button type="button" class="btn small" id="btnToggleRotasPedidos" onclick="toggleRotasPedidos()" style="font-size:11px;padding:7px 10px;margin-left:auto">🧭 Mostrar rotas</button></div>
 <div class="turno-header almoco" onclick="toggleTurno('almoco')">
 <div style="display:flex;align-items:center;gap:8px;"><h2><i class=uii-sun></i> ALMOÇO</h2><span id="countAlmoco" class="count">0</span></div>
 <span id="iconAlmoco"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar</span>
@@ -3503,7 +3594,7 @@ function abrirCfg(){
 function abrirCfgProtegida(){ abrirCfg(); }
 function verificarSenhaCfg(){ /* senha removida - acesso direto para master */ abrirCfg(); }
 function trocarAba(aba){
-  const abas=['supabase','entregadores','modo','custo','horarios','funcoes','clientes','enderecos','alertas','mapa'];
+  const abas=['supabase','entregadores','modo','custo','horarios','funcoes','clientes','enderecos','alertas','mapa','premios'];
   abas.forEach(a=>{
     const cap = a.charAt(0).toUpperCase()+a.slice(1);
     const el=document.getElementById('aba'+cap);
@@ -3519,6 +3610,7 @@ function trocarAba(aba){
   if(aba==='enderecos'){ carregarEnderecosConfig(false); }
   if(aba==='alertas'){ carregarAlertasConfig(); }
   if(aba==='mapa'){ carregarCfgMapaCidadeUI(); }
+  if(aba==='premios'){ try{ carregarPremiosConfig(); }catch(e){ console.warn(e); } }
 }
 
 // ===================== CLIENTES E CÓDIGOS (Master) =====================
@@ -8300,6 +8392,7 @@ function setFiltro(t){ setFiltroEntregador(t); }
 function getDataFiltroEntregador(){
   if(filtroEntregador==='ontem') return getOntemSP();
   if(filtroEntregador==='data' && dataSelEntregador) return dataSelEntregador;
+  if(filtroEntregador==='periodo' && _periodoOk()) return periodoAte;
   return getHojeSP();
 }
 function atualizarUIFiltroEntregador(){
@@ -8319,10 +8412,14 @@ function atualizarUIFiltroEntregador(){
     inp.style.borderColor = f==='data' ? '#f0c14a' : '#2c3340';
   }
   if(info){
-    if(f==='hoje') info.textContent = '📅 Hoje · '+alvo;
+    if(f==='periodo' && _periodoOk()){ const nd = Math.min(31, _diasDoPeriodo().length); info.textContent = '📅 '+formatarDataBR(periodoDe)+' a '+formatarDataBR(periodoAte)+' · '+nd+' dia(s)'+((periodoDe && periodoAte && _diasDoPeriodo().length>=31 && _pdAddDia(periodoDe,31)<=periodoAte) ? ' (máx. 31)' : ''); }
+    else if(f==='hoje') info.textContent = '📅 Hoje · '+alvo;
     else if(f==='ontem') info.textContent = '📅 Ontem · '+alvo;
     else info.textContent = '📅 '+formatarDataBR(alvo);
   }
+  const _bP = document.getElementById('btnEntPeriodo'); if(_bP) _bP.className = 'btn small'+(f==='periodo'?' primary':'');
+  const _boxP = document.getElementById('periodoPedidosBox'); if(_boxP) _boxP.style.display = (f==='periodo') ? 'flex' : 'none';
+  if(f==='periodo'){ const _a = document.getElementById('periodoDe'), _b = document.getElementById('periodoAte'); if(_a && _a.value!==periodoDe) _a.value = periodoDe; if(_b && _b.value!==periodoAte) _b.value = periodoAte; }
   // Master: card compartilhado, sem "MEUS" e sem relatório (é do entregador)
   const tit = document.getElementById('tituloBuscaPedidos'); if(tit) tit.innerHTML = '<i class=uii-ssearch></i> PESQUISAR PEDIDOS';
   const br = document.getElementById('btnRelatorioDia'); if(br) br.style.display = master ? 'none' : '';
@@ -9123,11 +9220,11 @@ async function carregar(){
    else if(filtro==='data') alvo=dataSel;
    if(!alvo) alvo=getHojeSP();
    try{ atualizarUIFiltroEntregador(); }catch(e){}
-   datasParaBuscar=[alvo];
+   datasParaBuscar = (filtro==='periodo' && _periodoOk()) ? _diasDoPeriodo() : [alvo];
  } else {
    // Entregador: carrega o dia do filtro (Hoje / Ontem / calendário)
    const alvoEnt = getDataFiltroEntregador();
-   datasParaBuscar = [alvoEnt];
+   datasParaBuscar = (filtroEntregador==='periodo' && _periodoOk()) ? _diasDoPeriodo() : [alvoEnt];
    // Se for hoje e já passou das 7h, inclui amanhã para poder adicionar pedidos do próximo dia
    const hoje=getHojeSP(); const amanha=getAmanhaSP(); const hora=getHoraSP();
    if(alvoEnt===hoje && hora>=7 && !datasParaBuscar.includes(amanha)) datasParaBuscar.push(amanha);
@@ -9140,9 +9237,16 @@ async function carregar(){
    if(error){ document.getElementById('listaJantarPendente').innerHTML='<div class="card">Erro: '+error.message+'</div>'; return; }
    dataResult=data||[];
  } else {
-   const {data, error} = await client.from('pedidos_entrega_dia').select('*').in('data',datasParaBuscar).order('created_at',{ascending:true});
-   if(error){ document.getElementById('listaJantarPendente').innerHTML='<div class="card">Erro: '+error.message+'</div>'; return; }
-   dataResult=data||[];
+   // vários dias: busca paginada (o Supabase devolve no máximo 1000 linhas por consulta)
+   let _from = 0, _erro = null;
+   while(true){
+     const {data, error} = await client.from('pedidos_entrega_dia').select('*').in('data',datasParaBuscar).order('created_at',{ascending:true}).order('id',{ascending:true}).range(_from,_from+999);
+     if(error){ _erro = error; break; }
+     dataResult = dataResult.concat(data||[]);
+     if(!data || data.length<1000 || _from>20000) break;
+     _from += 1000;
+   }
+   if(_erro){ document.getElementById('listaJantarPendente').innerHTML='<div class="card">Erro: '+_erro.message+'</div>'; return; }
  }
  todosPedidos=dataResult;
  try{ _filtrarRetiradas(); }catch(e){}
@@ -9153,8 +9257,13 @@ async function carregar(){
      const {data: res} = await client.from('reservas_entregadores').select('pedido_id,entregador_nome,data,created_at').eq('data', datasParaBuscar[0]);
      (res||[]).forEach(r=>{ if(r.pedido_id){ mapaReservas[r.pedido_id]=r.entregador_nome||''; if(r.created_at) mapaReservasAt[String(r.pedido_id)]=r.created_at; } });
    } else {
-     const {data: res} = await client.from('reservas_entregadores').select('pedido_id,entregador_nome,data,created_at').in('data', datasParaBuscar);
-     (res||[]).forEach(r=>{ if(r.pedido_id){ mapaReservas[r.pedido_id]=r.entregador_nome||''; if(r.created_at) mapaReservasAt[String(r.pedido_id)]=r.created_at; } });
+     let _rf = 0;
+     while(true){
+       const {data: res} = await client.from('reservas_entregadores').select('pedido_id,entregador_nome,data,created_at').in('data', datasParaBuscar).order('created_at',{ascending:true}).range(_rf,_rf+999);
+       (res||[]).forEach(r=>{ if(r.pedido_id){ mapaReservas[r.pedido_id]=r.entregador_nome||''; if(r.created_at) mapaReservasAt[String(r.pedido_id)]=r.created_at; } });
+       if(!res || res.length<1000 || _rf>20000) break;
+       _rf += 1000;
+     }
    }
    // Fallback: se o pedido já tem entregador_nome no próprio registro e não há reserva
    dataResult.forEach(p=>{
@@ -11312,7 +11421,7 @@ function detectarSugestoesAgrupamento(lista){
 }
 function htmlSugestoesAgrupamento(lista){
   if(!usuarioLogado?.isMaster || modoAgrupamento) return '';
-  const grupos = detectarSugestoesAgrupamento(lista);
+  const grupos = (detectarSugestoesAgrupamento(lista)||[]).filter(g => g.every(p => getTurno(p) === getTurno(g[0])));
   if(!grupos.length) return '';
   return grupos.map(g=>{
     const ids = g.map(p=>p.id);
@@ -12164,6 +12273,148 @@ async function salvarEnderecoMaster(){
   }
 }
 
+
+/* ===== Pedido completo (admin, aba Pedidos): clique no card abre os dados + itens da comanda ===== */
+const _pc = { pedidos: [], gid: null, req: 0 };
+function _pcEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _pcMoeda(v){ const n = Number(String(v==null?'':v).replace(',','.')); return (isNaN(n) ? 0 : n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function fecharPedidoCompleto(){ const m = document.getElementById('modalPedidoCompleto'); if(m) m.style.display = 'none'; }
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Escape') return;
+  const m = document.getElementById('modalPedidoCompleto');
+  if(m && m.style.display === 'flex') fecharPedidoCompleto();
+});
+function pcAbrirAcoes(){
+  const gid = _pc.gid, ps = _pc.pedidos.slice();
+  fecharPedidoCompleto();
+  try{
+    if(gid) abrirModalMasterGrupo(gid);
+    else if(ps.length) abrirModalMasterPedido(ps[0].id);
+  }catch(e){ console.warn(e); }
+}
+function _pcPagHtml(p){
+  const fp = String(p.forma_pagamento||'').trim();
+  if(!fp) return '';
+  const n = fp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const isPago = /^(pago|pago online|online|pix online|ja pago|pre pago|creditado)$/.test(n) || (/\bpago\b/.test(n) && !/na\s*entrega|receber|cartao|dinheiro/.test(n));
+  const isReceber = /cartao|dinheiro|especie|maquina|debito|credito|na\s*entrega|cobrar|receber|cash|card/.test(n);
+  if(isPago) return `<div style="padding:6px 10px;border-radius:8px;background:#0f1f15;border:1px solid #2a5a3a;color:#3dcc8a;font-weight:800"><i class=uii-check></i> PAGO — ${_pcEsc(fp)}</div>`;
+  if(isReceber) return `<div style="padding:6px 10px;border-radius:8px;background:#3a1a1a;border:1px solid #5a2a2a;color:#ff6b6b;font-weight:800"><i class=uii-sred-circle></i> RECEBER — ${_pcEsc(fp.toUpperCase())}</div>`;
+  return `<div style="padding:6px 10px;border-radius:8px;background:#0e1118;border:1px solid #2c3340;color:#8b93a7;font-weight:700"><i class=uii-card></i> ${_pcEsc(fp)}</div>`;
+}
+function _pcItensHtml(rows, estado){
+  if(estado === 'carregando') return '<div style="color:#8b93a7;font-size:12px;padding:8px 0"><i class=uii-wait></i> Carregando itens...</div>';
+  if(estado === 'semtabela') return '<div style="color:#f0c14a;font-size:12px;padding:8px 0"><i class=uii-swarning></i> Tabela de itens não encontrada no Supabase. Rode o SQL <b>pedidos-itens.sql</b>.</div>';
+  if(estado === 'erro') return '<div style="color:#ff6b6b;font-size:12px;padding:8px 0">Não consegui carregar os itens agora.</div>';
+  if(!rows || !rows.length) return '<div style="color:#8b93a7;font-size:12px;padding:8px 0">Sem itens para este pedido (o app Captura ainda não enviou os itens da comanda).</div>';
+  let soma = 0;
+  const linhas = rows.map(r=>{
+    soma += Number(r.valor_total) || 0;
+    const ad = Array.isArray(r.adicionais) ? r.adicionais : [];
+    const det = Array.isArray(r.detalhes) ? r.detalhes : [];
+    const adHtml = ad.map(a=>{
+      const pre = a.tipo === 'adicional' ? '+' : (a.tipo === 'remocao' ? '−' : '•');
+      const cor = a.tipo === 'remocao' ? '#ff6b6b' : (a.tipo === 'adicional' ? '#3dcc8a' : '#8b93a7');
+      const q = (a.qtd > 1) ? a.qtd + 'x ' : '';
+      return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:${cor};padding-left:14px"><span>${pre} ${q}${_pcEsc(a.nome)}</span><span>${Number(a.valor) ? _pcMoeda(a.valor) : ''}</span></div>`;
+    }).join('');
+    const detHtml = det.map(d=>`<div style="font-size:11px;color:#8b93a7;padding-left:14px">${_pcEsc(d)}</div>`).join('');
+    const obsHtml = r.obs ? `<div style="margin:3px 0 0 14px;padding:4px 8px;border-radius:6px;background:#2e2a10;border:1px solid #5a4a1a;color:#f0c14a;font-size:11px;font-weight:700">OBS: ${_pcEsc(r.obs)}</div>` : '';
+    return `<div style="padding:7px 0;border-bottom:1px solid #1d2230">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+        <div style="font-size:13px;color:#e6e8ef;font-weight:800"><span style="color:#f0c14a">${_pcEsc(r.qtd)}x</span> ${_pcEsc(r.nome)}${r.categoria ? ' <span style="font-size:10px;color:#8b93a7;font-weight:600">('+_pcEsc(r.categoria)+')</span>' : ''}</div>
+        <div style="font-size:13px;color:#e6e8ef;font-weight:800;white-space:nowrap">${_pcMoeda(r.valor_total)}</div>
+      </div>${adHtml}${detHtml}${obsHtml}</div>`;
+  }).join('');
+  return linhas + `<div style="display:flex;justify-content:space-between;padding-top:7px;font-size:12px;color:#8b93a7"><span>${rows.length} item(ns) · ${rows.reduce((s,r)=>s+(Number(r.qtd)||0),0)} un.</span><b style="color:#e6e8ef">Itens: ${_pcMoeda(soma)}</b></div>`;
+}
+function _pcBlocoHtml(p, rows, estado, multi){
+  const nomeRes = getNomeReserva(p);
+  const stLow = String(p.status||'').toLowerCase();
+  const isCancel = stLow === 'cancelado';
+  const isCodigo = !isCancel && isPedidoFinalizado(p);
+  const hora = (()=>{ try{ return getHoraMinSP(p.created_at).str; }catch(e){ return ''; } })();
+  let turno = ''; try{ turno = getTurno(p) === 'almoco' ? 'Almoço' : 'Jantar'; }catch(e){}
+  let logo = ''; try{ logo = htmlLogoPlataforma(p) || ''; }catch(e){}
+  let altEnd = ''; try{ altEnd = _htmlAlteradoEnd(p) || ''; }catch(e){}
+  let qtdCli = ''; try{ qtdCli = _qtdClienteHtml(p) || ''; }catch(e){}
+  let dataBR = p.data || ''; try{ if(p.data) dataBR = formatarDataBR(String(p.data).slice(0,10), true) || dataBR; }catch(e){}
+  const statusHtml = isCancel
+    ? `<span style="color:#ff6b6b;font-weight:800">Cancelado</span>`
+    : (isCodigo
+      ? `<span style="color:#3dcc8a;font-weight:800"><i class=uii-check></i> Finalizado${p.codigo_cliente ? ' · código '+_pcEsc(p.codigo_cliente) : ''}</span>`
+      : `<span style="color:#f0c14a;font-weight:800"><i class=uii-syellow-circle></i> A entregar</span>`);
+  const entHtml = nomeRes ? `<span style="color:#6ab7ff">Em rota · <b>${_pcEsc(nomeRes)}</b></span>` : `<span style="color:#8b93a7"><i class=uii-wait></i> Em espera (sem entregador)</span>`;
+  let recHtml = '';
+  try{
+    if(isFormaDinheiro(p)) recHtml = isRecebidoSim(p)
+      ? '<span style="color:#3dcc8a;font-weight:800"><i class=uii-check></i> Dinheiro recebido pela loja</span>'
+      : '<span style="color:#ff6b6b;font-weight:800">Dinheiro a entregar à loja</span>';
+  }catch(e){}
+  const campo = (l, v)=> v ? `<div><div style="font-size:10px;color:#8b93a7;font-weight:700;text-transform:uppercase;letter-spacing:.04em">${l}</div><div style="font-size:12px;color:#e6e8ef;word-break:break-word">${v}</div></div>` : '';
+  return `<div style="background:#0e1118;border:1px solid #2c3340;border-radius:12px;padding:12px;${multi?'margin-bottom:12px':''}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+      <div><div style="font-size:18px;font-weight:900;color:#f0c14a">#${_pcEsc(p.numero_pedido||'—')}</div>
+        <div style="font-size:11px;color:#8b93a7">${_pcEsc(dataBR)}${hora?' · '+_pcEsc(hora):''}${turno?' · '+turno:''}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">${logo}<div style="font-size:11px">${statusHtml}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px">
+      ${campo('Cliente', _pcEsc(p.cliente_nome||'—') + qtdCli)}
+      ${campo('Telefone', _pcEsc(p.cliente_telefone||''))}
+      ${campo('Loja', _pcEsc(p.loja||'—'))}
+      ${campo('Localizador', _pcEsc(p.localizador||''))}
+      ${campo('Previsão', _pcEsc(p.prev_entrega ? String(p.prev_entrega).slice(11,16) || p.prev_entrega : ''))}
+      ${campo('Entregador', entHtml)}
+    </div>
+    <div style="margin-bottom:8px">${campo('Endereço', _pcEsc(p.cliente_endereco||'Sem endereço') + altEnd)}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+      ${_pcPagHtml(p)}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px"><span style="color:#8b93a7">Valor do pedido</span><b style="font-size:15px;color:#e6e8ef">${_pcMoeda(p.valor)}</b></div>
+      ${recHtml ? `<div style="font-size:11px">${recHtml}</div>` : ''}
+    </div>
+    <div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:4px"><i class=uii-pkg></i> Itens da comanda</div>
+    <div data-pc-itens="${_pcEsc(p.id_unico||p.id)}">${_pcItensHtml(rows, estado)}</div>
+  </div>`;
+}
+function _pcRender(estado, porPedido){
+  const lista = _pc.pedidos;
+  const multi = lista.length > 1;
+  const bA = document.getElementById('pcBtnAcoes');       // ações só quando o pedido está carregado na lista de hoje
+  if(bA) bA.style.display = lista.some(p=>(todosPedidos||[]).some(x=>x.id===p.id)) ? '' : 'none';
+  const tit = document.getElementById('pcTitulo');
+  if(tit) tit.textContent = multi ? ('Grupo · ' + lista.length + ' pedidos (completos)') : ('Pedido completo' + (lista[0] ? ' · #' + (lista[0].numero_pedido||'') : ''));
+  const alvo = document.getElementById('pcConteudo');
+  if(alvo) alvo.innerHTML = lista.map(p=>_pcBlocoHtml(p, (porPedido||{})[p.id_unico||p.id], estado, multi)).join('') || '<div style="color:#8b93a7">Pedido não encontrado.</div>';
+}
+/** id: pedido da lista de hoje | gid: grupo | pedidoObj: pedido já carregado (resultado da busca, de qualquer dia) */
+async function abrirPedidoCompleto(id, gid, pedidoObj){
+  if(!usuarioLogado || !usuarioLogado.isMaster) return;          // só admin
+  const lista = pedidoObj ? [pedidoObj] : (gid ? (membrosGrupoLocal(gid) || []) : [todosPedidos.find(x=>String(x.id)===String(id))].filter(Boolean));
+  if(!lista.length){ alert('Pedido não encontrado'); return; }
+  _pc.pedidos = lista; _pc.gid = gid || null;
+  const m = document.getElementById('modalPedidoCompleto'); if(!m) return;
+  _pcRender('carregando', {});
+  m.style.display = 'flex';
+  const client = getSb(); if(!client){ _pcRender('erro', {}); return; }
+  const chaves = lista.map(p=>p.id_unico).filter(Boolean);
+  if(!chaves.length){ _pcRender('ok', {}); return; }
+  const reqId = ++_pc.req;
+  try{
+    const {data, error} = await client.from('pedidos_entrega_itens').select('*').in('pedido_id_unico', chaves).order('item_seq', {ascending:true});
+    if(reqId !== _pc.req) return;                                 // abriu outro pedido enquanto carregava
+    if(error){
+      const msg = String(error.message||'') + ' ' + String(error.code||'');
+      _pcRender(/PGRST205|42P01|could not find the table|does not exist/i.test(msg) ? 'semtabela' : 'erro', {});
+      return;
+    }
+    const por = {};
+    (data||[]).forEach(r=>{ (por[r.pedido_id_unico] = por[r.pedido_id_unico] || []).push(r); });
+    _pcRender('ok', por);
+  }catch(e){
+    console.warn('pedido completo', e);
+    if(reqId === _pc.req) _pcRender('erro', {});
+  }
+}
 
 async function abrirModalMasterPedido(pedidoId){
   if(!usuarioLogado?.isMaster) return;
@@ -13481,7 +13732,76 @@ function _refreshModalRefri(){
   }catch(e){}
 }
 
+/** ===== Período (vários dias) na aba Pedidos ===== */
+let periodoDe = '', periodoAte = '';
+function _pdAddDia(iso, n){ const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function _periodoOk(){ return !!(periodoDe && periodoAte && periodoDe <= periodoAte); }
+function _diasDoPeriodo(){ const out=[]; let d=periodoDe, n=0; while(d<=periodoAte && n<31){ out.push(d); d=_pdAddDia(d,1); n++; } return out; }
+function _filtroDataAtual(){ return (usuarioLogado && usuarioLogado.isMaster) ? filtro : filtroEntregador; }
+function _lerPeriodoInputs(){
+  const a = document.getElementById('periodoDe'), b = document.getElementById('periodoAte');
+  let de = (a && a.value) || '', ate = (b && b.value) || '';
+  if(de && ate && de > ate){ const t = de; de = ate; ate = t; }
+  periodoDe = de; periodoAte = ate;
+}
+function togglePeriodoPedidos(){
+  if(_filtroDataAtual() === 'periodo'){ setFiltroEntregador('hoje'); return; }
+  if(!_periodoOk()){ periodoAte = getHojeSP(); periodoDe = _pdAddDia(periodoAte, -6); }   // padrão: últimos 7 dias
+  setFiltroEntregador('periodo');
+}
+function periodoMudou(){
+  _lerPeriodoInputs();
+  if(_periodoOk()) setFiltroEntregador('periodo');
+}
+/** Aba Pedidos do entregador: cards normais (sem rotas); botão liga/desliga as rotas. */
+let mostrarRotasPedidos = false;
+try{ mostrarRotasPedidos = localStorage.getItem('bat_rotas_pedidos') === '1'; }catch(e){}
+function toggleRotasPedidos(){
+  mostrarRotasPedidos = !mostrarRotasPedidos;
+  try{ localStorage.setItem('bat_rotas_pedidos', mostrarRotasPedidos ? '1' : '0'); }catch(e){}
+  try{ render(); }catch(e){ console.warn('toggleRotasPedidos', e); }
+}
+/** Lista simples de cards (sem rotas). Se houver mais de um dia, separa por data. */
+function _htmlPedidosSemRotas(lista, ordFn){
+  const porData = {};
+  (lista||[]).forEach(p=>{ const d = p.data || ''; (porData[d] = porData[d] || []).push(p); });
+  const datas = Object.keys(porData).sort().reverse();
+  return datas.map(d=>{
+    const pedidos = porData[d];
+    let itens = montarItensAgrupados(pedidos);
+    if(typeof ordFn === 'function') itens = ordFn(itens);
+    const cards = itens.map((it,i)=> it.tipo==='grupo' ? cardGrupoPedidos(it) : cardPedido(it.pedido,i,pedidos)).join('');
+    const cab = datas.length > 1
+      ? '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 12px 4px;padding:4px 2px;border-bottom:1px solid #2c3340;font-size:12px;font-weight:900;color:#6ab7ff"><span>'+formatarDataBR(d)+'</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+itens.length+' entrega(s)</span></div>'
+      : '';
+    return cab + wrapPedidosGrid(cards);
+  }).join('');
+}
+
+/** Classe de cor do turno do pedido (ALMOÇO = laranja, JANTAR = azul) — a cor só aparece na aba Pedidos e na pesquisa (CSS). */
+function _classeTurnoCard(p){
+  try{ if(!p) return ''; return getTurno(p)==='almoco' ? ' turno-alm' : ' turno-jan'; }catch(e){ return ''; }
+}
+/** Filtro de turno da aba Pedidos ('' = todos | 'almoco' | 'jantar'). Padrão: mostra tudo. */
+let filtroTurnoPedidos = '';
+function setFiltroTurnoPedidos(t){
+  filtroTurnoPedidos = (t==='almoco' || t==='jantar') ? t : '';
+  try{ render(); }catch(e){ console.warn('setFiltroTurnoPedidos', e); }
+}
+function _atualizarBarraFiltroTurno(){
+  const bar = document.getElementById('filtroTurnoBar'); if(!bar) return;
+  const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && !!usuarioLogado);
+  const ehAdmin = !!(usuarioLogado && usuarioLogado.isMaster);
+  if(ehAdmin) filtroTurnoPedidos = '';                 // admin usa o filtro TURNO da pesquisa (sem barra duplicada)
+  bar.style.display = (naAba && !ehAdmin) ? 'flex' : 'none';
+  const br = document.getElementById('btnToggleRotasPedidos');
+  if(br){ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Mostrar rotas'; br.className = 'btn small' + (mostrarRotasPedidos ? ' primary' : ''); br.style.marginLeft = 'auto'; }
+  const vt = document.getElementById('viewTurnos');
+  if(vt) vt.classList.toggle('cor-turno', naAba);
+}
+
 function render(){
+  try{ _atualizarBarraFiltroTurno(); }catch(e){}
   try{ _filtrarRetiradas(); }catch(e){}
   try{ _cancSeparar(); renderCancelados(); }catch(e){}
   try{ sincronizarFlagsConfirmacaoLocal(todosPedidos); }catch(e){}
@@ -13506,7 +13826,8 @@ function render(){
  if(usuarioLogado && !usuarioLogado.isMaster){
    const dataAlvo = getDataFiltroEntregador();
    // Só pedidos deste entregador no dia selecionado (Hoje / Ontem / calendário)
-   base = todosPedidos.filter(p=> pedidosVisiveisIds.includes(p.id) && (p.data||'')===dataAlvo);
+   const _perOn = (filtroEntregador==='periodo' && _periodoOk());
+   base = todosPedidos.filter(p=> pedidosVisiveisIds.includes(p.id) && (_perOn ? ((p.data||'')>=periodoDe && (p.data||'')<=periodoAte) : (p.data||'')===dataAlvo));
  }
  let filtrados=base;
  if(busca) filtrados=base.filter(p=> (p.cliente_nome||'').toLowerCase().includes(busca) || String(p.numero_pedido||'').toLowerCase().includes(busca) || (p.localizador||'').toLowerCase().includes(busca) || (getNomeReserva(p)||'').toLowerCase().includes(busca) );
@@ -13549,6 +13870,7 @@ function render(){
    document.getElementById('stPendente').textContent=0;
    document.getElementById('stCodigo').textContent=0;
    if(statEspera){ document.getElementById('stEspera').textContent='0'; }
+   const _stT = document.getElementById('stTotal'); if(_stT) _stT.textContent='0';
    try{ atualizarAlertaAltaDemanda(); }catch(e){}
    if(!isMaster){
      // Entregador sem nada para mostrar: esconde os cabeçalhos de turno
@@ -13583,17 +13905,26 @@ function render(){
    document.getElementById('stEspera').textContent = esperaAll.length;
    statEspera.style.display = isMaster ? 'block' : 'none';
  }
+ // Admin: Total de entregas = cada pedido conta 1 (não agrupa)
+ const statTotal = document.getElementById('statTotal');
+ if(statTotal){
+   document.getElementById('stTotal').textContent = filtrados.length;
+   statTotal.style.display = isMaster ? 'block' : 'none';
+ }
  try{ atualizarAlertaAltaDemanda(); }catch(e){}
  if(gridStats){
-   if(isMaster) gridStats.classList.add('master3');
-   else gridStats.classList.remove('master3');
+   if(isMaster){ gridStats.classList.add('master4'); gridStats.classList.remove('master3'); }
+   else { gridStats.classList.remove('master3'); gridStats.classList.remove('master4'); }
  }
 
  // Na aba Custo (Master ou entregador) os blocos de turno de Pedidos devem ficar ocultos
  if(viewTurnos) viewTurnos.style.display = (typeof abaEntregadorAtual !== 'undefined' && (abaEntregadorAtual === 'custo' || abaEntregadorAtual === 'faturamento')) ? 'none' : 'block';
 
+ const _naAbaPedidos = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos');
  let jantarAll = filtrados.filter(p=>getTurno(p)==='jantar');
  let almocoAll = filtrados.filter(p=>getTurno(p)==='almoco');
+ if(_naAbaPedidos && filtroTurnoPedidos==='almoco') jantarAll = [];
+ if(_naAbaPedidos && filtroTurnoPedidos==='jantar') almocoAll = [];
  function agruparEOrdenar(lista){
    const porData={};
    lista.forEach(p=>{ if(!porData[p.data]) porData[p.data]=[]; porData[p.data].push(p); });
@@ -13655,10 +13986,15 @@ function render(){
      document.getElementById('countAlmoco').textContent = '0';
    } else {
      // Aba Pedidos: visão por turno (comportamento anterior)
-     document.getElementById('listaJantarPendente').innerHTML = htmlMasterDentroDoTurno(jantar, 'jantar');
-     document.getElementById('listaAlmocoPendente').innerHTML = htmlMasterDentroDoTurno(almoco, 'almoco');
-     if(headerJ) headerJ.style.display = 'flex';
-     if(headerA) headerA.style.display = 'flex';
+     // Sem menus Almoço/Jantar: lista única separada por ENTREGADOR; o turno aparece na cor do card (e no filtro)
+     const _todosTurnos = (filtroTurnoPedidos==='almoco' ? almoco : (filtroTurnoPedidos==='jantar' ? jantar : almoco.concat(jantar)));
+     document.getElementById('listaJantarPendente').innerHTML = htmlMasterDentroDoTurno(_todosTurnos, 'todos');
+     document.getElementById('listaAlmocoPendente').innerHTML = '';
+     if(headerJ) headerJ.style.display = 'none';
+     if(headerA) headerA.style.display = 'none';
+     if(wrapJ) wrapJ.style.display = 'block';
+     if(wrapA) wrapA.style.display = 'none';
+     const _lj0 = document.getElementById('listaJantarPendente'); if(_lj0) _lj0.style.display = 'block';
    }
  } else {
    // Entregador: ambos os turnos visíveis (sem filtro por horário)
@@ -13690,8 +14026,14 @@ function render(){
      document.getElementById('listaJantarPendente').innerHTML = pedidosRota.length ? renderItensGridPorRotas(pedidosRota, _ordPend) : '';
      document.getElementById('listaAlmocoPendente').innerHTML = '';
    }
-   const nJ = naRota ? (jantarPendItens.length + almocoPendItens.length) : jantarConfItens.length;
-   const nA = naRota ? 0 : almocoConfItens.length;
+   if(!naRota){
+     // Aba Pedidos: sem menus Almoço/Jantar — uma lista só (agrupada por ROTA), cards coloridos pelo turno
+     const _confTodos = jantarConf.concat(almocoConf);
+     document.getElementById('listaJantarConfirmado').innerHTML = _confTodos.length ? (mostrarRotasPedidos ? renderItensGridPorRotas(_confTodos, _ordConf) : _htmlPedidosSemRotas(_confTodos, _ordConf)) : '';
+     document.getElementById('listaAlmocoConfirmado').innerHTML = '';
+   }
+   const nJ = naRota ? (jantarPendItens.length + almocoPendItens.length) : (jantarConfItens.length + almocoConfItens.length);
+   const nA = 0;
    const estJ = naRota ? turnosRota.jantar : turnosVisiveis.jantar;
    const estA = naRota ? turnosRota.almoco : turnosVisiveis.almoco;
    document.getElementById('countJantar').textContent = nJ;
@@ -13699,10 +14041,10 @@ function render(){
    document.getElementById('countJantarPendente').textContent = naRota ? nJ : jantarPendItens.length;
    document.getElementById('countAlmocoPendente').textContent = naRota ? 0 : almocoPendItens.length;
    // Em rota não mostra o turno (sem cabeçalho Almoço/Jantar)
-   if(headerJ) headerJ.style.display = (!naRota && nJ) ? 'flex' : 'none';
-   if(headerA) headerA.style.display = (!naRota && nA) ? 'flex' : 'none';
-   if(wrapJ) wrapJ.style.display = (nJ && (naRota || estJ)) ? 'block' : 'none';
-   if(wrapA) wrapA.style.display = (nA && estA) ? 'block' : 'none';
+   if(headerJ) headerJ.style.display = 'none';
+   if(headerA) headerA.style.display = 'none';
+   if(wrapJ) wrapJ.style.display = nJ ? 'block' : 'none';
+   if(wrapA) wrapA.style.display = 'none';
    const _icJ = document.getElementById('iconJantar'); if(_icJ) _icJ.innerHTML = estJ ? '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzhjZGQ4IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEgMTJzNC04IDExLTggMTEgOCAxMSA4LTQgOC0xMSA4LTExLTgtMTEtOHoiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PC9zdmc+" alt="" class="ui-ico ui-ico-eye" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Ocultar' : '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar';
    const _icA = document.getElementById('iconAlmoco'); if(_icA) _icA.innerHTML = estA ? '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzhjZGQ4IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEgMTJzNC04IDExLTggMTEgOCAxMSA4LTQgOC0xMSA4LTExLTgtMTEtOHoiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PC9zdmc+" alt="" class="ui-ico ui-ico-eye" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Ocultar' : '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar';
    const _stP = document.getElementById('stPendente');
@@ -13820,7 +14162,8 @@ function htmlLogoPlataformaLista(pedidos){
   if(!seen.length) return '';
   return '<span class="pm-plat-row">' + seen.map(_htmlUmaLogoPlat).join('') + '</span>';
 }
-function cardPedido(p, idx, lista){
+function cardPedido(p, idx, lista, opts){
+  const busca = !!(opts && opts.busca);          // resultado da busca (aba Pedidos): mesmo card da lista, qualquer dia
   const isCodigo=p.status==='codigo_informado';
   const badge = isCodigo
     ? '<span class="badge codigo" style="font-size:9px;padding:2px 6px"><i class=uii-ssimple-check></i> '+(p.codigo_cliente||'')+'</span>'
@@ -13844,9 +14187,9 @@ function cardPedido(p, idx, lista){
   const loja = p.loja||'';
   const loc = p.localizador||'';
   const isMasterUser = !!(usuarioLogado && usuarioLogado.isMaster);
-  const emSelecaoAgrupamento = isMasterUser && modoAgrupamento;
+  const emSelecaoAgrupamento = isMasterUser && modoAgrupamento && !busca;
   const masterClickAttr = isMasterUser
-    ? (emSelecaoAgrupamento ? ` onclick="toggleSelecaoAgrupamento('${p.id}')"` : ` onclick="abrirModalMasterPedido('${p.id}')"`)
+    ? (busca ? ` onclick="pbnAbrirCompleto('${p.id}')"` : emSelecaoAgrupamento ? ` onclick="toggleSelecaoAgrupamento('${p.id}')"` : ` onclick="abrirPedidoCompleto('${p.id}')"`)
     : '';
   const masterClass = isMasterUser ? ' master-click' : '';
   const checkboxAgrupar = emSelecaoAgrupamento
@@ -13910,14 +14253,21 @@ function cardPedido(p, idx, lista){
     htmlAcoes = `${rota}<div class="pm-actions-entregador">${btnMapa}${btnLocalizador}</div>`;
   }
 
+  if(busca){
+    // na busca (pedidos de qualquer dia) só ações seguras: mapa e, para o admin, editar endereço
+    const idq = String(p.id==null?'':p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    htmlAcoes = `<div class="pm-actions"><button type="button" class="btn blue" onclick="event.stopPropagation();pbnVerMapa('${idq}')"><span>🗺</span><span>Mapa</span></button>`
+      + (isMasterUser ? `<button type="button" class="btn" style="background:#1a2638;color:#6ab7ff;border-color:#2a4a6a" onclick="event.stopPropagation();pbnEditar('${idq}')"><span>✏</span><span>Editar</span></button>` : '')
+      + `</div>`;
+  }
   const tempoHtml = getHtmlTempoEntrega(p);
-  return `<div class="pedido-mini${isCodigo?' ok':''}${masterClass}${_enderecoAlterado(p)?' alterado':''}"${masterClickAttr}>
+  return `<div class="pedido-mini${isCodigo?' ok':''}${masterClass}${_enderecoAlterado(p)?' alterado':''}${_classeTurnoCard(p)}"${masterClickAttr}>
     <div class="pm-top">
       <div style="display:flex;align-items:flex-start;gap:6px">
         ${checkboxAgrupar}
         <div>
           <div class="pm-num">#${p.numero_pedido}${_iconeCodigoIfoodAdmin(p)}</div>
-          <div class="pm-meta">${hora} · #${pos} · ${getTurno(p)==='almoco'?'<i class=uii-sun></i>':'<i class=uii-moon></i>'}</div>
+          <div class="pm-meta">${hora} · ${busca ? (p.data ? String(p.data).slice(8,10)+'/'+String(p.data).slice(5,7) : '') : '#'+pos} · ${getTurno(p)==='almoco'?'<i class=uii-sun></i>':'<i class=uii-moon></i>'}</div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">${htmlLogoPlataforma(p)}${badgeEnt}${custoBloq?'<span class="badge" style="font-size:9px;padding:2px 6px;background:#2a2a1a;color:#f0c14a;border:1px solid #5a4a2a"><i class=uii-slock></i> Custo</span>':''}${badge}</div>
@@ -14003,8 +14353,8 @@ function cardGrupoPedidos(item){
       </div>`
     : '';
 
-  const grupoClickAttr = isMasterUser ? ` onclick="abrirModalMasterGrupo('${gidEsc}')"` : '';
-  return `<div class="pedido-mini${isMasterUser?' master-click':''}${todosConfirmados?' ok':''}${_algumAlterado(membros)?' alterado':''}" style="border-color:#f0c14a"${grupoClickAttr}>
+  const grupoClickAttr = isMasterUser ? ` onclick="abrirPedidoCompleto(null,'${gidEsc}')"` : '';
+  return `<div class="pedido-mini${isMasterUser?' master-click':''}${todosConfirmados?' ok':''}${_algumAlterado(membros)?' alterado':''}${_classeTurnoCard(membros[0])}" style="border-color:#f0c14a"${grupoClickAttr}>
     <div class="pm-top">
       <div style="min-width:0;flex:1">
         <div class="pm-num"><i class=uii-slink></i> Grupo · ${membros.length} pedidos</div>
@@ -20749,8 +21099,8 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   setInterval(sincronizarBotaoRelatorios, 1000);
 
   /* ---------- busca por nº na aba Pedidos (todos os usuários): período, paginação e resultados separados por dia ---------- */
-  let tokBusca = 0, timerBusca = null, resultados = [], pagina = 1, periodo = '30d';
-  const POR_PAG = 15;
+  let tokBusca = 0, timerBusca = null, resultados = [], pagina = 1, periodo = '30d', turnoFiltro = '';
+  const POR_PAG = 24;
   const NOMES_DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
   const moeda = v => 'R$ ' + (Number(v)||0).toFixed(2).replace('.', ',');
   function _addDiasISO(iso, n){ const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
@@ -20771,7 +21121,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     if(!t || isNaN(t)) return '';
     return t.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
   }
-  function cardPedido(p){
+  function cardLinha(p){
     const [st, cor] = statusDe(p);
     const meta = [moeda(p.valor), p.forma_pagamento, p.loja, p.entregador_nome ? '<i class=uii-moto></i> '+p.entregador_nome : ''].filter(Boolean).map(esc).join(' · ');
     let fin = false; try{ fin = isPedidoFinalizado(p); }catch(e){}
@@ -20782,10 +21132,10 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     const idq = String(p.id==null?'':p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     const isAdm = !!(typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster);
     const btns = '<div style="display:flex;gap:6px;margin-top:7px">'
-      + '<button type="button" class="btn blue small" style="flex:1;padding:8px 6px;font-size:12px" onclick="pbnVerMapa(\''+idq+'\')"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTIgMjAgTDI0IDE0IEw0MCAyMiBMNTIgMTYgVjQ4IEw0MCA1NCBMMjQgNDYgTDEyIDUyIFoiIHN0cm9rZT0iIzJERDRCRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjQgMTQgVjQ2IE00MCAyMiBWNTQiIHN0cm9rZT0iIzJERDRCRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-map" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Ver no mapa</button>'
-      + (isAdm ? '<button type="button" class="btn small" style="flex:1;padding:8px 6px;font-size:12px;background:#1a2638;color:#6ab7ff;border-color:#2a4a6a" onclick="pbnEditar(\''+idq+'\')"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMzggMTIgTDUyIDI2IEwyNiA1MiBMMTIgNTQgTDE0IDQwIFoiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMzQgMTYgTDQ4IDMwIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-edit" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Editar</button>' : '')
+      + '<button type="button" class="btn blue small" style="flex:1;padding:8px 6px;font-size:12px" onclick="event.stopPropagation();pbnVerMapa(\''+idq+'\')"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTIgMjAgTDI0IDE0IEw0MCAyMiBMNTIgMTYgVjQ4IEw0MCA1NCBMMjQgNDYgTDEyIDUyIFoiIHN0cm9rZT0iIzJERDRCRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjQgMTQgVjQ2IE00MCAyMiBWNTQiIHN0cm9rZT0iIzJERDRCRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-map" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Ver no mapa</button>'
+      + (isAdm ? '<button type="button" class="btn small" style="flex:1;padding:8px 6px;font-size:12px;background:#1a2638;color:#6ab7ff;border-color:#2a4a6a" onclick="event.stopPropagation();pbnEditar(\''+idq+'\')"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMzggMTIgTDUyIDI2IEwyNiA1MiBMMTIgNTQgTDE0IDQwIFoiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMzQgMTYgTDQ4IDMwIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-edit" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Editar</button>' : '')
       + '</div>';
-    return '<div style="background:#0e1118;border:1px solid #2c3340;border-radius:10px;padding:8px 10px;margin:5px 0">'
+    return '<div style="background:#0e1118;border:1px solid #2c3340;border-radius:10px;padding:8px 10px;margin:5px 0'+(isAdm ? ';cursor:pointer' : '')+'"'+(isAdm ? ' onclick="pbnAbrirCompleto(\''+idq+'\')" title="Ver o pedido completo"' : '')+'>'
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px;color:#e6e8ef">#'+esc(p.numero_pedido||'—')+'</b>'
       + '<span style="font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;border:1px solid '+cor+';color:'+cor+'">'+st+'</span></div>'
       + '<div style="font-size:12px;color:#e6e8ef;margin-top:3px">'+esc(p.cliente_nome||'—')+'</div>'
@@ -20800,6 +21150,15 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     try{ if(iso === getHojeSP()) tag = ' · Hoje'; else if(iso === getOntemSP()) tag = ' · Ontem'; }catch(e){}
     return '📅 ' + (isNaN(d) ? '' : NOMES_DOW[d.getDay()]+' ') + base + tag;
   }
+  const ehAdminBusca = () => !!(typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster);
+  /** Entregador: linha fina "nº - nome - endereço" (cor do turno); toque abre o card completo */
+  function linhaFina(p){
+    const t = (typeof _classeTurnoCard === 'function') ? _classeTurnoCard(p) : '';
+    return '<div class="pbn-linha'+t+'" onclick="pbnAbrirModalCard(\''+String(p.id).replace(/[^\w-]/g,'')+'\')">'
+      + '<b>#'+esc(p.numero_pedido||'?')+'</b><span class="pl-sep">-</span>'
+      + '<span class="pl-nome">'+esc(p.cliente_nome||'—')+'</span><span class="pl-sep">-</span>'
+      + '<span class="pl-end">'+esc(p.cliente_endereco||'Sem endereço')+'</span></div>';
+  }
   function htmlPorDia(rows){
     const g = {};
     rows.forEach(p=>{ (g[p.data] = g[p.data] || []).push(p); });
@@ -20807,14 +21166,36 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
       const lista = g[d].slice().sort((a,b)=> String(b.created_at||'').localeCompare(String(a.created_at||'')));
       return '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:#6ab7ff;padding:4px 2px;border-bottom:1px solid #2c3340">'
         + '<span>'+esc(rotuloDia(d))+'</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+lista.length+' pedido(s)</span></div>'
-        + lista.map(cardPedido).join('') + '</div>';
+        + (ehAdminBusca()
+          ? '<div class="pedidos-grid" style="padding:8px 0 4px">' + lista.map((p,i)=>{
+              try{ return window.cardPedido(p, i, lista, {busca:true}); }catch(e){ console.warn('card busca', e); return cardLinha(p); }
+            }).join('') + '</div></div>'
+          : '<div style="padding:6px 0 4px">' + lista.map(linhaFina).join('') + '</div></div>');
     }).join('');
   }
   function limparTermo(s){ return String(s||'').trim().replace(/[%,()*\\]/g,'').replace(/_/g,'\\_'); }
-  const termoAtual = () => limparTermo(($('buscaNumPedido')||{}).value);
+  const termoBruto = () => String(($('buscaNumPedido')||{}).value || '').trim();
+  /** Data digitada no campo de busca: 25/11, 25/11/2026, 25-11-26 ou 2026-11-25 → 'YYYY-MM-DD' (sem ano = ano atual). */
+  function dataDigitada(q){
+    q = String(q||'').trim();
+    let m = q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), d, mo, a;
+    if(m){ a = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if((m = q.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2}|\d{4}))?$/))){
+      d = +m[1]; mo = +m[2]; a = m[3] ? (m[3].length === 2 ? 2000 + (+m[3]) : +m[3]) : +getHojeSP().slice(0,4);
+    } else return '';
+    if(mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    const iso = a + '-' + String(mo).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    return isNaN(new Date(iso+'T12:00:00')) ? '' : iso;
+  }
+  const termoAtual = () => dataDigitada(termoBruto()) ? '' : limparTermo(termoBruto());      // texto da busca (vazio se for uma data)
+  const diaAtual = () => ($('pbnDia') && $('pbnDia').value) || dataDigitada(termoBruto()) || '';
+  const consultaAtiva = () => !!(termoAtual() || diaAtual() || turnoFiltro || (periodo === 'custom' && ($('pbnDe')||{}).value && ($('pbnAte')||{}).value));
+  /** turno do pedido: o mesmo critério dos cards (campo turno/período ou horário do pedido x horários configurados) */
+  function turnoDe(p){ try{ return getTurno(p); }catch(e){ return ''; } }
   const totalPaginas = () => Math.max(1, Math.ceil(resultados.length / POR_PAG));
   function intervaloBusca(){
     const hoje = getHojeSP();
+    const dia = diaAtual(); if(dia) return [dia, dia];
     if(periodo === 'hoje') return [hoje, hoje];
     if(periodo === '7d') return [_addDiasISO(hoje,-6), hoje];
     if(periodo === '30d') return [_addDiasISO(hoje,-29), hoje];
@@ -20823,7 +21204,10 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   }
   function atualizarChips(){
     document.querySelectorAll('#viewPedidosBuscaNum [data-pbn-per]').forEach(b=>{
-      b.className = 'btn small' + (b.getAttribute('data-pbn-per') === periodo ? ' primary' : '');
+      b.className = 'btn small' + (!diaAtual() && b.getAttribute('data-pbn-per') === periodo ? ' primary' : '');
+    });
+    document.querySelectorAll('#viewPedidosBuscaNum [data-pbn-turno]').forEach(b=>{
+      b.className = 'btn small' + (b.getAttribute('data-pbn-turno') === turnoFiltro ? ' primary' : '');
     });
     const c = $('pbnCustom'); if(c) c.style.display = (periodo === 'custom') ? 'flex' : 'none';
   }
@@ -20845,20 +21229,22 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   }
   function aplicarEstadoBusca(){
     const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && typeof usuarioLogado !== 'undefined' && !!usuarioLogado);
-    document.body.classList.toggle('busca-num-ativa', naAba && !!termoAtual());
+    document.body.classList.toggle('busca-num-ativa', naAba && consultaAtiva());
   }
   async function executarBusca(){
     const box = $('pbnResultado'), st = $('pbnStatus'); if(!box || !st) return;
     const q = termoAtual();
     aplicarEstadoBusca();
-    if(!q){ ++tokBusca; resultados = []; pagina = 1; box.innerHTML = ''; st.textContent = ''; return; }   // só mostra resultado depois de digitar
+    atualizarChips();
+    if(!consultaAtiva()){ ++tokBusca; resultados = []; pagina = 1; box.innerHTML = ''; st.textContent = ''; return; }   // só mostra resultado depois de digitar
     const tok = ++tokBusca;
     st.style.color = '#8b93a7'; st.textContent = 'Buscando...';
     try{
       const client = getSb(); if(!client) throw new Error('Supabase não configurado');
       const [ini, fim] = intervaloBusca();
       const pad = '%'+q+'%';
-      let qr = client.from('pedidos_entrega_dia').select('*').or('numero_pedido.ilike.'+pad+',cliente_nome.ilike.'+pad+',cliente_endereco.ilike.'+pad);   // nº, nome ou endereço
+      let qr = client.from('pedidos_entrega_dia').select('*');
+      if(q) qr = qr.or('numero_pedido.ilike.'+pad+',cliente_nome.ilike.'+pad+',cliente_endereco.ilike.'+pad);   // nº, nome ou endereço (só data = todos os pedidos do dia)
       if(ini) qr = qr.gte('data', ini);
       if(fim) qr = qr.lte('data', fim);
       const r = await qr.order('data',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
@@ -20866,9 +21252,12 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
       if(tok !== tokBusca) return;
       const vistos = new Set();
       resultados = (r.data||[]).filter(p=>{ if(vistos.has(p.id)) return false; vistos.add(p.id); return true; });
+      if(turnoFiltro) resultados = resultados.filter(p => turnoDe(p) === turnoFiltro);       // almoço ou jantar
       pagina = 1;
       try{ if(typeof _cachePedidosCustoMaster !== 'undefined' && _cachePedidosCustoMaster){ resultados.forEach(p=>{ if(p && p.id!=null && !_cachePedidosCustoMaster[p.id]) _cachePedidosCustoMaster[p.id] = p; }); } }catch(e){}
-      st.textContent = resultados.length ? (resultados.length + ' pedido(s)' + (resultados.length >= 1000 ? ' (mostrando os 1000 mais recentes)' : '')) : '';
+      const diaTxt = diaAtual() ? (' em ' + ((typeof formatarDataBR === 'function') ? formatarDataBR(diaAtual(), true) : diaAtual())) : '';
+      const turnoTxt = turnoFiltro ? (' · ' + (turnoFiltro === 'almoco' ? 'almoço' : 'jantar')) : '';
+      st.textContent = resultados.length ? (resultados.length + ' pedido(s)' + diaTxt + turnoTxt + (resultados.length >= 1000 ? ' (mostrando os 1000 mais recentes)' : '')) : '';
       renderPagina();
     }catch(e){
       if(tok !== tokBusca) return;
@@ -20882,14 +21271,52 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     aplicarEstadoBusca();
     timerBusca = setTimeout(executarBusca, 350);
   };
+  window.pbnFecharModalCard = function(){ const m = document.getElementById('pbnModalCard'); if(m) m.remove(); };
+  window.pbnAbrirModalCard = function(id){
+    const p = resultados.find(x=>String(x.id).replace(/[^\w-]/g,'')===String(id));
+    if(!p) return;
+    window.pbnFecharModalCard();
+    let card = '';
+    try{ card = window.cardPedido(p, 0, [p], {busca:true}); }catch(e){ console.warn('modal card', e); return; }
+    const m = document.createElement('div');
+    m.id = 'pbnModalCard';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+    m.onclick = function(ev){ if(ev.target === m) window.pbnFecharModalCard(); };
+    m.innerHTML = '<div style="width:100%;max-width:420px;max-height:92vh;overflow:auto">'
+      + '<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button type="button" class="btn small" onclick="pbnFecharModalCard()" style="padding:7px 12px;font-size:12px"><i class=uii-sclose></i> Fechar</button></div>'
+      + '<div class="pedidos-grid" style="display:block">'+card+'</div></div>';
+    document.body.appendChild(m);
+  };
+  window.pbnAbrirCompleto = function(id){
+    if(!(typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster)) return;       // só admin
+    const p = resultados.find(x=>String(x.id)===String(id));
+    if(p) { try{ abrirPedidoCompleto(null, null, p); }catch(e){ console.warn('pbnAbrirCompleto', e); } }
+  };
   window.pbnVerMapa = function(id){ try{ abrirMapaPorId(id); }catch(e){ console.warn('pbnVerMapa', e); } };
   window.pbnEditar = function(id){
     if(!(typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster)){ alert('Apenas Admin'); return; }
     try{ abrirModalEditarEndereco(id); }catch(e){ console.warn('pbnEditar', e); }
   };
-  window.pbnLimpar = function(){ const i = $('buscaNumPedido'); if(i) i.value = ''; executarBusca(); };
-  window.pbnPeriodo = function(p){ periodo = p; atualizarChips(); if(termoAtual()) executarBusca(); };
-  window.pbnData = function(){ if(termoAtual()) executarBusca(); };
+  window.pbnLimpar = function(){ const i = $('buscaNumPedido'); if(i) i.value = ''; const d = $('pbnDia'); if(d) d.value = ''; turnoFiltro = ''; atualizarChips(); executarBusca(); };
+  window.pbnTurno = function(t){ turnoFiltro = (t === 'almoco' || t === 'jantar') ? t : ''; atualizarChips(); executarBusca(); };
+  window.pbnPeriodo = function(p){ periodo = p; const d = $('pbnDia'); if(d) d.value = ''; atualizarChips(); if(consultaAtiva()) executarBusca(); };
+  window.pbnData = function(){ if(consultaAtiva()) executarBusca(); };
+  // ---- pesquisa por DATA: lista todos os pedidos de um dia (com o texto digitado, filtra dentro do dia) ----
+  window.pbnDiaMudou = function(){
+    const d = $('pbnDia'); const hoje = getHojeSP();
+    if(d && d.value > hoje) d.value = hoje;                      // não há pedidos no futuro
+    atualizarChips(); executarBusca();
+  };
+  window.pbnDiaSoma = function(delta){
+    const d = $('pbnDia'); if(!d) return;
+    const base = d.value || getHojeSP(); let novo = _addDiasISO(base, Number(delta)||0);
+    if(novo > getHojeSP()) novo = getHojeSP();
+    d.value = novo; pbnDiaMudou();
+  };
+  window.pbnDiaAtalho = function(qual){
+    const d = $('pbnDia'); if(!d) return;
+    d.value = qual === 'ontem' ? _addDiasISO(getHojeSP(), -1) : getHojeSP(); pbnDiaMudou();
+  };
   window.pbnPagina = function(d){
     pagina = Math.max(1, Math.min(totalPaginas(), pagina + d));
     renderPagina();
@@ -20965,6 +21392,264 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   }
   if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
 })();
+</script>
+<script>
+/* ===================== PRÊMIOS / RASPADINHA (Configurações › Prêmios — só Master) ===================== */
+const PRM_POR_PAGINA = 30;
+const PRM_SQL = `-- ============================================================
+-- PRÊMIOS + RASPADINHA (A Batataria)
+-- Rode uma vez no SQL Editor do Supabase.
+-- ============================================================
+
+-- 1) Cadastro de prêmios (Configurações › Prêmios › Cadastro) — só Master
+create table if not exists public.premios (
+  id          uuid primary key default gen_random_uuid(),
+  codigo      text not null unique,
+  descricao   text not null,
+  ativo       boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+
+-- 2) Prêmios ganhos pelos clientes — as linhas são criadas pelo OUTRO app (com os critérios)
+create table if not exists public.premios_ganhos (
+  id               uuid primary key default gen_random_uuid(),
+  codigo_premio    text not null,            -- código do prêmio ganho (-> premios.codigo)
+  premio_descricao text,                     -- cópia da descrição na hora em que foi gerado (opcional)
+  cliente_nome     text not null,
+  endereco         text,
+  data_pedido      date,
+  numero_pedido    text not null,
+  pedido_id        text,                     -- opcional: id em pedidos_entrega_dia
+  resgatado        boolean not null default false,
+  resgatado_em     timestamptz,
+  raspado_em       timestamptz,              -- preenchido pela página de gorjeta quando o cliente raspa
+  created_at       timestamptz not null default now()
+);
+create index if not exists premios_ganhos_pedido_idx    on public.premios_ganhos (numero_pedido);
+create index if not exists premios_ganhos_resgatado_idx on public.premios_ganhos (resgatado);
+
+-- 3) Acesso (mesmo padrão das outras tabelas: o site usa a chave anon)
+alter table public.premios        enable row level security;
+alter table public.premios_ganhos enable row level security;
+
+drop policy if exists premios_anon_all on public.premios;
+create policy premios_anon_all on public.premios
+  for all to anon, authenticated using (true) with check (true);
+
+drop policy if exists premios_ganhos_anon_all on public.premios_ganhos;
+create policy premios_ganhos_anon_all on public.premios_ganhos
+  for all to anon, authenticated using (true) with check (true);
+`;
+let _prmCat = [], _prmEditId = null, _prmGanhos = [], _prmFiltro = 'todos', _prmPag = 1;
+let _prmSubAtual = 'cadastro', _prmBuscaTimer = null, _prmGanhosCarregado = false;
+const _prmEsc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function _prmMaster(){ return !!(typeof usuarioLogado!=='undefined' && usuarioLogado && usuarioLogado.isMaster); }
+function _prmData(d){ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3]+'/'+m[2]+'/'+m[1] : (d||'—'); }
+function _prmQuando(iso){
+  const t=Date.parse(iso||''); if(!isFinite(t)) return '';
+  try{ return new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}); }catch(e){ return ''; }
+}
+function _prmTabelaAusente(err){
+  const m=String((err&&(err.message||err.details))||''); const c=String((err&&err.code)||'');
+  return c==='42P01' || c==='PGRST205' || /does not exist|schema cache|Could not find the table/i.test(m);
+}
+function _prmAviso(on){
+  const el=document.getElementById('prmAviso'); if(!el) return;
+  el.style.display = on ? 'block' : 'none';
+  const code=document.getElementById('prmSqlCode'); if(on && code && !code.textContent) code.textContent=PRM_SQL;
+}
+function prmCopiarSql(){
+  const ok=()=>{ const s=document.getElementById('prmStatus'); if(s){ s.style.color='#3dcc8a'; s.textContent='SQL copiado'; } };
+  try{ navigator.clipboard.writeText(PRM_SQL).then(ok).catch(()=>{}); }catch(e){}
+}
+function _prmSetStatus(id, txt, cor){ const s=document.getElementById(id); if(s){ s.style.color=cor||'#8b93a7'; s.textContent=txt||''; } }
+
+async function carregarPremiosConfig(){
+  if(!_prmMaster()) return;
+  await prmCarregarCatalogo();
+  prmSub(_prmSubAtual);
+}
+function prmSub(sub){
+  if(!_prmMaster()) return;
+  _prmSubAtual = sub==='ganhos' ? 'ganhos' : 'cadastro';
+  const a=document.getElementById('prmCadastro'), b=document.getElementById('prmGanhos');
+  if(a) a.style.display = _prmSubAtual==='cadastro' ? 'block' : 'none';
+  if(b) b.style.display = _prmSubAtual==='ganhos' ? 'block' : 'none';
+  const ba=document.getElementById('prmSubBtnCadastro'), bb=document.getElementById('prmSubBtnGanhos');
+  if(ba) ba.className='tab'+(_prmSubAtual==='cadastro'?' active':'');
+  if(bb) bb.className='tab'+(_prmSubAtual==='ganhos'?' active':'');
+  if(_prmSubAtual==='ganhos') prmCarregarGanhos(false);
+}
+
+/* ---------- cadastro de prêmios ---------- */
+async function prmCarregarCatalogo(){
+  const client=getSb(); const box=document.getElementById('prmLista'); if(!box) return;
+  if(!client){ _prmSetStatus('prmStatus','Supabase não configurado.','#ff6b6b'); return; }
+  box.innerHTML='<div style="font-size:12px;color:#8b93a7;text-align:center">Carregando…</div>';
+  const {data,error}=await client.from('premios').select('*').order('codigo',{ascending:true});
+  if(error){
+    _prmCat=[]; box.innerHTML='';
+    if(_prmTabelaAusente(error)) _prmAviso(true); else _prmSetStatus('prmStatus','Erro: '+(error.message||error),'#ff6b6b');
+    return;
+  }
+  _prmAviso(false); _prmCat=data||[]; prmRenderCatalogo();
+}
+function prmRenderCatalogo(){
+  const box=document.getElementById('prmLista'); if(!box) return;
+  if(!_prmCat.length){ box.innerHTML='<div style="font-size:12px;color:#8b93a7;text-align:center;padding:10px">Nenhum prêmio cadastrado.</div>'; return; }
+  box.innerHTML=_prmCat.map(p=>{
+    const on=(p.ativo!==false);
+    return '<div class="card" style="margin:0;padding:12px;'+(on?'':'opacity:.6')+'">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<span style="font-weight:900;color:#f0c14a;font-size:14px;word-break:break-all">'+_prmEsc(p.codigo)+'</span>'+
+        '<span style="font-size:10px;font-weight:800;color:'+(on?'#3dcc8a':'#8b93a7')+'">'+(on?'ATIVO':'DESATIVADO')+'</span>'+
+      '</div>'+
+      '<div style="font-size:13px;color:#e6e8ef;margin-top:4px;word-break:break-word">'+_prmEsc(p.descricao)+'</div>'+
+      '<div style="display:flex;gap:6px;margin-top:8px">'+
+        '<button class="btn" style="flex:1;padding:8px;font-size:12px" onclick="prmEditar(\''+p.id+'\')">✏️ Editar</button>'+
+        '<button class="btn" style="flex:1;padding:8px;font-size:12px" onclick="prmAtivar(\''+p.id+'\','+(on?'false':'true')+')">'+(on?'⏸ Desativar':'▶️ Ativar')+'</button>'+
+        '<button class="btn" style="flex:none;padding:8px 12px;font-size:12px;color:#ff6b6b" onclick="prmExcluir(\''+p.id+'\')">🗑️</button>'+
+      '</div></div>';
+  }).join('');
+}
+function prmCancelar(){
+  _prmEditId=null;
+  const c=document.getElementById('prmCodigo'), d=document.getElementById('prmDescricao');
+  if(c) c.value=''; if(d) d.value='';
+  const bs=document.getElementById('prmBtnSalvar'); if(bs) bs.textContent='+ Adicionar';
+  const bc=document.getElementById('prmBtnCancelar'); if(bc) bc.style.display='none';
+}
+function prmEditar(id){
+  const p=_prmCat.find(x=>String(x.id)===String(id)); if(!p) return;
+  _prmEditId=p.id;
+  document.getElementById('prmCodigo').value=p.codigo||'';
+  document.getElementById('prmDescricao').value=p.descricao||'';
+  document.getElementById('prmBtnSalvar').textContent='💾 Salvar';
+  document.getElementById('prmBtnCancelar').style.display='block';
+  document.getElementById('prmCodigo').focus();
+}
+function _prmProximoCodigo(){
+  let max=0;
+  _prmCat.forEach(p=>{ const m=String(p.codigo||'').match(/^PRM-(\d+)$/i); if(m) max=Math.max(max,parseInt(m[1],10)); });
+  return 'PRM-'+String(max+1).padStart(4,'0');
+}
+async function prmSalvar(){
+  if(!_prmMaster()) return;
+  const descricao=(document.getElementById('prmDescricao').value||'').trim();
+  if(!descricao){ _prmSetStatus('prmStatus','Informe a descrição do prêmio.','#ff6b6b'); return; }
+  const client=getSb(); if(!client){ _prmSetStatus('prmStatus','Supabase não configurado.','#ff6b6b'); return; }
+  try{
+    if(_prmEditId){
+      // o código nunca é alterado: só a descrição
+      const {error}=await client.from('premios').update({descricao}).eq('id',_prmEditId); if(error) throw error;
+    }else{
+      let ok=false, ultErro=null;
+      for(let tent=0; tent<4 && !ok; tent++){
+        if(tent>0) await prmCarregarCatalogo(); // outro cadastro pegou o número: recalcula
+        const {error}=await client.from('premios').insert({codigo:_prmProximoCodigo(), descricao});
+        if(!error) ok=true; else if(String(error.code)==='23505') ultErro=error; else throw error;
+      }
+      if(!ok) throw ultErro||new Error('Não foi possível gerar um código único.');
+    }
+    prmCancelar(); await prmCarregarCatalogo();
+    _prmSetStatus('prmStatus','✓ Salvo','#3dcc8a');
+  }catch(e){
+    if(_prmTabelaAusente(e)){ _prmAviso(true); return; }
+    _prmSetStatus('prmStatus','Erro: '+(e.message||e),'#ff6b6b');
+  }
+}
+async function prmAtivar(id, ativo){
+  const client=getSb(); if(!client||!_prmMaster()) return;
+  const {error}=await client.from('premios').update({ativo}).eq('id',id);
+  if(error){ _prmSetStatus('prmStatus','Erro: '+error.message,'#ff6b6b'); return; }
+  prmCarregarCatalogo();
+}
+async function prmExcluir(id){
+  const p=_prmCat.find(x=>String(x.id)===String(id)); if(!p||!_prmMaster()) return;
+  const ok=await mostrarConfirmacao('Excluir o prêmio?\n\n'+p.codigo+' — '+p.descricao,{titulo:'Excluir',icone:'🗑️',okTexto:'Excluir',cancelarTexto:'Cancelar'});
+  if(!ok) return;
+  const client=getSb(); if(!client) return;
+  const {error}=await client.from('premios').delete().eq('id',id);
+  if(error){ _prmSetStatus('prmStatus','Erro: '+error.message,'#ff6b6b'); return; }
+  if(String(_prmEditId)===String(id)) prmCancelar();
+  prmCarregarCatalogo();
+}
+
+/* ---------- prêmios ganhos ---------- */
+async function prmCarregarGanhos(forcar){
+  if(!_prmMaster()) return;
+  if(_prmGanhosCarregado && !forcar){ prmRenderGanhos(); return; }
+  const client=getSb(); if(!client){ _prmSetStatus('prmGanhosStatus','Supabase não configurado.','#ff6b6b'); return; }
+  _prmSetStatus('prmGanhosStatus','Carregando…');
+  try{
+    _prmGanhos = await _cliLerTudo(()=>client.from('premios_ganhos').select('*').order('created_at',{ascending:false}));
+    _prmGanhosCarregado=true; _prmAviso(false); _prmPag=1; prmRenderGanhos();
+  }catch(e){
+    _prmGanhos=[]; prmRenderGanhos();
+    if(_prmTabelaAusente(e)){ _prmAviso(true); _prmSetStatus('prmGanhosStatus','Crie as tabelas (SQL acima) e atualize.','#f0c14a'); }
+    else _prmSetStatus('prmGanhosStatus','Erro: '+(e.message||e),'#ff6b6b');
+  }
+}
+function prmFiltrar(f){
+  _prmFiltro=f; _prmPag=1;
+  [['todos','prmFiltroTodos'],['pendentes','prmFiltroPendentes'],['resgatados','prmFiltroResgatados']].forEach(([k,id])=>{
+    const b=document.getElementById(id); if(b) b.className='tab'+(_prmFiltro===k?' active':'');
+  });
+  prmRenderGanhos();
+}
+function prmBuscaDigitou(){ clearTimeout(_prmBuscaTimer); _prmBuscaTimer=setTimeout(()=>{ _prmPag=1; prmRenderGanhos(); },200); }
+function prmPagina(d){ _prmPag+=d; prmRenderGanhos(); }
+function _prmDescDoGanho(g){
+  if(g.premio_descricao) return g.premio_descricao;
+  const p=_prmCat.find(x=>String(x.codigo).toUpperCase()===String(g.codigo_premio||'').toUpperCase());
+  return p ? p.descricao : '';
+}
+function prmRenderGanhos(){
+  const box=document.getElementById('prmGanhosLista'); if(!box) return;
+  const q=(document.getElementById('prmBusca')||{value:''}).value.trim().toLowerCase();
+  let lista=_prmGanhos.filter(g=>{
+    if(_prmFiltro==='pendentes' && g.resgatado) return false;
+    if(_prmFiltro==='resgatados' && !g.resgatado) return false;
+    if(!q) return true;
+    return [g.cliente_nome,g.endereco,g.numero_pedido,g.codigo_premio,_prmDescDoGanho(g)].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  const total=_prmGanhos.length, res=_prmGanhos.filter(g=>g.resgatado).length;
+  _prmSetStatus('prmGanhosStatus', total+' ganho(s) · '+(total-res)+' não resgatado(s) · '+res+' resgatado(s)');
+  const pags=Math.max(1,Math.ceil(lista.length/PRM_POR_PAGINA));
+  if(_prmPag>pags) _prmPag=pags; if(_prmPag<1) _prmPag=1;
+  const ini=(_prmPag-1)*PRM_POR_PAGINA, fatia=lista.slice(ini,ini+PRM_POR_PAGINA);
+  if(!fatia.length){ box.innerHTML='<div style="font-size:12px;color:#8b93a7;text-align:center;padding:10px">Nenhum prêmio encontrado.</div>'; }
+  else box.innerHTML=fatia.map(g=>{
+    const r=!!g.resgatado;
+    return '<div class="card" style="margin:0;padding:12px;border-color:'+(r?'#2a5a3a':'#2c3340')+'">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<span style="font-weight:900;color:#f0c14a;font-size:14px;word-break:break-all">🎁 '+_prmEsc(g.codigo_premio)+'</span>'+
+        '<span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;'+(r?'background:#1a3a2a;color:#3dcc8a':'background:#3a2f12;color:#f0c14a')+'">'+(r?'✓ RESGATADO':'NÃO RESGATADO')+'</span>'+
+      '</div>'+
+      (_prmDescDoGanho(g)?'<div style="font-size:12px;color:#e6e8ef;margin-top:4px;word-break:break-word">'+_prmEsc(_prmDescDoGanho(g))+'</div>':'')+
+      '<div style="font-size:12px;color:#e6e8ef;margin-top:8px">👤 <b>'+_prmEsc(g.cliente_nome||'—')+'</b></div>'+
+      '<div style="font-size:12px;color:#8b93a7;margin-top:2px;word-break:break-word">📍 '+_prmEsc(g.endereco||'—')+'</div>'+
+      '<div style="font-size:12px;color:#8b93a7;margin-top:2px">🧾 Pedido #'+_prmEsc(g.numero_pedido||'—')+' · 📅 '+_prmEsc(_prmData(g.data_pedido))+'</div>'+
+      '<div style="font-size:11px;color:#8b93a7;margin-top:4px">'+(g.raspado_em?'🎟️ Raspou em '+_prmEsc(_prmQuando(g.raspado_em)):'🎟️ Ainda não raspou')+(r&&g.resgatado_em?' · Resgatado em '+_prmEsc(_prmQuando(g.resgatado_em)):'')+'</div>'+
+      '<button class="btn '+(r?'':'green')+'" style="width:100%;margin-top:8px;padding:9px;font-size:12px" onclick="prmToggleResgate(\''+g.id+'\')">'+(r?'↩️ Desfazer resgate':'✓ Marcar como resgatado')+'</button>'+
+    '</div>';
+  }).join('');
+  const info=document.getElementById('prmPagInfo'); if(info) info.textContent='Página '+_prmPag+' de '+pags;
+  const pv=document.getElementById('prmPrev'), nx=document.getElementById('prmNext');
+  if(pv) pv.disabled=_prmPag<=1; if(nx) nx.disabled=_prmPag>=pags;
+}
+async function prmToggleResgate(id){
+  if(!_prmMaster()) return;
+  const g=_prmGanhos.find(x=>String(x.id)===String(id)); if(!g) return;
+  const novo=!g.resgatado;
+  const ok=await mostrarConfirmacao((novo?'Marcar como RESGATADO?':'Desfazer o resgate?')+'\n\n'+g.codigo_premio+' — '+(g.cliente_nome||'')+' (pedido #'+(g.numero_pedido||'—')+')',{titulo:novo?'Resgatar prêmio':'Desfazer resgate',icone:'🎁',okTexto:'Confirmar',cancelarTexto:'Cancelar'});
+  if(!ok) return;
+  const client=getSb(); if(!client) return;
+  const upd={ resgatado:novo, resgatado_em: novo ? new Date().toISOString() : null };
+  const {error}=await client.from('premios_ganhos').update(upd).eq('id',id);
+  if(error){ _prmSetStatus('prmGanhosStatus','Erro: '+error.message,'#ff6b6b'); return; }
+  Object.assign(g, upd); prmRenderGanhos();
+}
 </script>
 </body>
 </html>
