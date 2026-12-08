@@ -84,6 +84,10 @@ input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2c3340;b
 .turno-header.jantar{background:#1e1a2e;border:1px solid #3a2e5a}
 .turno-header.almoco{background:#1f1c12;border:1px solid #5a4a2a}
 
+
+/* ===== Aba Pedidos: a lista padrão (hoje) fica DENTRO do quadro da aba, igual ao resultado da busca ===== */
+body[data-aba-ent="pedidos"]:not(.busca-num-ativa) #viewPedidosBuscaNum > .card{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none;margin-bottom:0}
+body[data-aba-ent="pedidos"]:not(.busca-num-ativa) #viewTurnos{margin:0 12px;padding:2px 0 12px;background:#161a22;border:1px solid #2c3340;border-top:none;border-radius:0 0 14px 14px}
 /* ===== Cores por turno nos cards (aba Pedidos + pesquisa): ALMOÇO = laranja, JANTAR = azul ===== */
 #viewTurnos.cor-turno .pedido-mini.turno-alm,#viewTurnos.cor-turno .pedido-mini.ok.turno-alm,#pbnResultado .pedido-mini.turno-alm,#pbnResultado .pedido-mini.ok.turno-alm{background:#1c1c12;border-color:#5a4a2a !important}
 #viewTurnos.cor-turno .pedido-mini.turno-jan,#viewTurnos.cor-turno .pedido-mini.ok.turno-jan,#pbnResultado .pedido-mini.turno-jan,#pbnResultado .pedido-mini.ok.turno-jan{background:#1a1e2a;border-color:#2a3a5a !important}
@@ -1319,7 +1323,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 041226.234032</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 071226.225405</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2287,6 +2291,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <input type="date" id="inputDataEnt" onchange="setFiltroEntregador('data')" style="width:auto;padding:8px 10px;border-radius:10px;border:1px solid #2c3340;background:#0e1118;color:#fff;font-size:12px"/>
 <button class="btn small" id="btnEntPeriodo" onclick="togglePeriodoPedidos()" style="font-size:11px;padding:8px 12px">📆 Período</button>
 </div>
+<div class="barra-rotas-pedidos" style="display:flex;justify-content:flex-start;margin-top:8px"><button type="button" class="btn small btn-rotas-toggle" onclick="toggleRotasPedidos()" style="font-size:11px;padding:8px 12px">🧭 Separar por rotas</button></div>
 <div id="periodoPedidosBox" style="display:none;gap:8px;flex-wrap:wrap;margin-top:8px">
 <label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">De<input type="date" id="periodoDe" onchange="periodoMudou()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
 <label style="font-size:10px;color:#8b93a7;display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">Até<input type="date" id="periodoAte" onchange="periodoMudou()" style="padding:7px 8px;border-radius:8px;border:1px solid #2c3340;background:#141a24;color:#fff;color-scheme:dark"></label>
@@ -2385,11 +2390,11 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <button type="button" class="btn small" data-pbn-turno="almoco" onclick="pbnTurno('almoco')" style="font-size:11px;padding:7px 10px"><i class=uii-sun></i> Almoço</button>
 <button type="button" class="btn small" data-pbn-turno="jantar" onclick="pbnTurno('jantar')" style="font-size:11px;padding:7px 10px"><i class=uii-moon></i> Jantar</button>
 </div>
+<div class="barra-rotas-pedidos" style="display:flex;justify-content:flex-start;margin-top:10px"><button type="button" class="btn small btn-rotas-toggle" onclick="toggleRotasPedidos()" style="font-size:11px;padding:8px 12px">🧭 Separar por rotas</button></div>
 <div id="pbnResultado"></div>
 </div>
 </div>
 <div id="viewTurnos">
-<div id="filtroTurnoBar" class="filtro-turno-bar"><button type="button" class="btn small" id="btnToggleRotasPedidos" onclick="toggleRotasPedidos()" style="font-size:11px;padding:7px 10px;margin-left:auto">🧭 Separar por rotas</button></div>
 <div class="turno-header almoco" onclick="toggleTurno('almoco')">
 <div style="display:flex;align-items:center;gap:8px;"><h2><i class=uii-sun></i> ALMOÇO</h2><span id="countAlmoco" class="count">0</span></div>
 <span id="iconAlmoco"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar</span>
@@ -13759,7 +13764,9 @@ try{ mostrarRotasPedidos = localStorage.getItem('bat_rotas_pedidos') === '1'; }c
 function toggleRotasPedidos(){
   mostrarRotasPedidos = !mostrarRotasPedidos;
   try{ localStorage.setItem('bat_rotas_pedidos', mostrarRotasPedidos ? '1' : '0'); }catch(e){}
+  try{ _atualizarBarraFiltroTurno(); }catch(e){}
   try{ render(); }catch(e){ console.warn('toggleRotasPedidos', e); }
+  try{ if(window.pbnRedesenhar) window.pbnRedesenhar(); }catch(e){}
 }
 /** Linha fina de pedido: "#nº - nome - endereço" (cor do turno). Toque abre o card completo. */
 function _htmlLinhaPedido(p){
@@ -13769,6 +13776,20 @@ function _htmlLinhaPedido(p){
     + '<b>#'+e(p.numero_pedido||'?')+'</b><span class="pl-sep">-</span>'
     + '<span class="pl-nome">'+e(p.cliente_nome||'—')+'</span><span class="pl-sep">-</span>'
     + '<span class="pl-end">'+e(p.cliente_endereco||'Sem endereço')+'</span></div>';
+}
+/** Linhas finas separadas por ENTREGADOR e ROTA (mesma regra de rotas do sistema). */
+function _htmlPedidosPorRotas(pedidos, ord){
+  const porEnt = {};
+  (pedidos||[]).forEach(p=>{ const n = String(getNomeReserva(p)||'').trim(); (porEnt[n] = porEnt[n] || []).push(p); });
+  const nomes = Object.keys(porEnt);
+  const blocos = [];
+  nomes.forEach(n=>{ _ordenarRotasExibicao(getRotasByEntregador(porEnt[n], { uniao: true })).forEach(r=>blocos.push({n, r})); });
+  return blocos.map(({n, r})=>{
+    const base = r.uniao ? ('🔗 ROTA UNIDA - ' + r.horario) : (r.avulsa ? ('ROTA AVULSA - ' + r.horario) : ('ROTA - ' + r.horario));
+    const nome = (nomes.length > 1 || n) ? (' · ' + (n || 'Em espera')) : '';
+    const ps = (typeof ord === 'function') ? ord(r.pedidos) : r.pedidos;
+    return '<div style="margin:8px 0 2px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f0c14a;padding:2px 2px 3px"><span>'+base+nome+'</span><span style="color:#8b93a7;font-weight:700">'+montarItensAgrupados(r.pedidos).length+' entrega(s)</span></div>'+ps.map(_htmlLinhaPedido).join('')+'</div>';
+  }).join('');
 }
 /** Aba Pedidos do entregador: LISTA separada por DIA (dias fixos). Botão liga/desliga a separação por ROTA dentro de cada dia. */
 function _htmlListaPedidos(lista, ordFn, porRotas){
@@ -13790,12 +13811,7 @@ function _htmlListaPedidos(lista, ordFn, porRotas){
       + formatarDataBR(d) + (d===hoje ? ' · Hoje' : '') + '</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+nEnt+' entrega(s)</span></div>';
     let corpo = '';
     if(porRotas){
-      const rotas = _ordenarRotasExibicao(getRotasByEntregador(pedidos, { uniao: true }));
-      corpo = rotas.map(r=>{
-        const titulo = r.uniao ? ('🔗 ROTA UNIDA - ' + r.horario) : (r.avulsa ? ('ROTA AVULSA - ' + r.horario) : ('ROTA - ' + r.horario));
-        const linhas = pedidosOrdenados(r.pedidos).map(_htmlLinhaPedido).join('');
-        return '<div style="margin:8px 12px 2px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f0c14a;padding:2px 2px 3px"><span>'+titulo+'</span><span style="color:#8b93a7;font-weight:700">'+montarItensAgrupados(r.pedidos).length+' entrega(s)</span></div>'+linhas+'</div>';
-      }).join('');
+      corpo = '<div style="margin:0 12px">' + _htmlPedidosPorRotas(pedidos, pedidosOrdenados) + '</div>';
     } else {
       corpo = '<div style="margin:4px 12px 0">' + pedidosOrdenados(pedidos).map(_htmlLinhaPedido).join('') + '</div>';
     }
@@ -13803,6 +13819,32 @@ function _htmlListaPedidos(lista, ordFn, porRotas){
   }).join('');
 }
 
+/** Botão FINALIZAR no modal do card (lista/pesquisa do entregador): somente pedidos iFood. */
+function _htmlBtnFinalizarModal(p){
+  try{
+    if(!usuarioLogado || usuarioLogado.isMaster || !p) return '';
+    if(isPedidoExterno(p.numero_pedido)) return '';                       // só iFood (WhatsApp/Aiqfome ficam sem)
+    const fin = p.status === 'codigo_informado';
+    const idq = String(p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<button type="button" class="btn green" onclick="event.stopPropagation();pbnFinalizarIfood(\''+idq+'\')"><span>✅</span><span>FINALIZAR</span></button>';
+  }catch(e){ return ''; }
+}
+/** Abre a tela de confirmação do iFood (mesmo fluxo do botão do card). */
+function pbnFinalizarIfood(id){
+  try{
+    const eq = x => String(x.id) === String(id);
+    let p = todosPedidos.find(eq);
+    if(!p){
+      // pedido veio da pesquisa (outro dia): registra para o fluxo de confirmação encontrar o pedido
+      const r = (window.pbnResultadosAtuais ? window.pbnResultadosAtuais() : []).find(eq);
+      if(r){ todosPedidos.push(r); p = r; }
+    }
+    if(!p){ alert('Pedido não encontrado'); return; }
+    pbnFecharModalCard();
+    if(p.status === 'codigo_informado') editarCodigo(p.id, p.codigo_cliente || '');
+    else informarCodigo(p.id);
+  }catch(e){ console.warn('pbnFinalizarIfood', e); }
+}
 /** Classe de cor do turno do pedido (ALMOÇO = laranja, JANTAR = azul) — a cor só aparece na aba Pedidos e na pesquisa (CSS). */
 function _classeTurnoCard(p){
   try{ if(!p) return ''; return getTurno(p)==='almoco' ? ' turno-alm' : ' turno-jan'; }catch(e){ return ''; }
@@ -13814,13 +13856,11 @@ function setFiltroTurnoPedidos(t){
   try{ render(); }catch(e){ console.warn('setFiltroTurnoPedidos', e); }
 }
 function _atualizarBarraFiltroTurno(){
-  const bar = document.getElementById('filtroTurnoBar'); if(!bar) return;
   const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && !!usuarioLogado);
   const ehAdmin = !!(usuarioLogado && usuarioLogado.isMaster);
-  if(ehAdmin) filtroTurnoPedidos = '';                 // admin usa o filtro TURNO da pesquisa (sem barra duplicada)
-  bar.style.display = (naAba && !ehAdmin) ? 'flex' : 'none';
-  const br = document.getElementById('btnToggleRotasPedidos');
-  if(br){ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Separar por rotas'; br.className = 'btn small' + (mostrarRotasPedidos ? ' primary' : ''); br.style.marginLeft = 'auto'; }
+  filtroTurnoPedidos = '';
+  document.querySelectorAll('.barra-rotas-pedidos').forEach(b=>{ b.style.display = ehAdmin ? 'none' : 'flex'; });   // visível por padrão; só o admin não vê
+  document.querySelectorAll('.btn-rotas-toggle').forEach(br=>{ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Separar por rotas'; br.className = 'btn small btn-rotas-toggle' + (mostrarRotasPedidos ? ' primary' : ''); });
   const vt = document.getElementById('viewTurnos');
   if(vt) vt.classList.toggle('cor-turno', naAba);
 }
@@ -14283,6 +14323,7 @@ function cardPedido(p, idx, lista, opts){
     const idq = String(p.id==null?'':p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     htmlAcoes = `<div class="pm-actions"><button type="button" class="btn blue" onclick="event.stopPropagation();pbnVerMapa('${idq}')"><span>🗺</span><span>Mapa</span></button>`
       + (isMasterUser ? `<button type="button" class="btn" style="background:#1a2638;color:#6ab7ff;border-color:#2a4a6a" onclick="event.stopPropagation();pbnEditar('${idq}')"><span>✏</span><span>Editar</span></button>` : '')
+      + ((opts && opts.acaoExtra) || '')
       + `</div>`;
   }
   const tempoHtml = getHtmlTempoEntrega(p);
@@ -21188,7 +21229,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
           ? '<div class="pedidos-grid" style="padding:8px 0 4px">' + lista.map((p,i)=>{
               try{ return window.cardPedido(p, i, lista, {busca:true}); }catch(e){ console.warn('card busca', e); return cardLinha(p); }
             }).join('') + '</div></div>'
-          : '<div style="padding:6px 0 4px">' + lista.map(linhaFina).join('') + '</div></div>');
+          : '<div style="padding:6px 0 4px">' + (mostrarRotasPedidos ? _htmlPedidosPorRotas(lista) : lista.map(linhaFina).join('')) + '</div></div>');
     }).join('');
   }
   function limparTermo(s){ return String(s||'').trim().replace(/[%,()*\\]/g,'').replace(/_/g,'\\_'); }
@@ -21231,6 +21272,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   }
   function renderPagina(){
     const box = $('pbnResultado'); if(!box) return;
+    if(!consultaAtiva()){ box.innerHTML = ''; return; }      // sem busca: a lista padrão (hoje) já aparece abaixo
     const tot = totalPaginas();
     if(pagina > tot) pagina = tot;
     const ini = (pagina-1) * porPag();
@@ -21245,6 +21287,8 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     }
     box.innerHTML = htmlPorDia(fatia) + nav;
   }
+  window.pbnRedesenhar = renderPagina;
+  window.pbnResultadosAtuais = () => resultados;
   function aplicarEstadoBusca(){
     const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && typeof usuarioLogado !== 'undefined' && !!usuarioLogado);
     document.body.classList.toggle('busca-num-ativa', naAba && consultaAtiva());
@@ -21270,6 +21314,11 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
       if(tok !== tokBusca) return;
       const vistos = new Set();
       resultados = (r.data||[]).filter(p=>{ if(vistos.has(p.id)) return false; vistos.add(p.id); return true; });
+      if(!ehAdminBusca()){                                                                    // entregador (inclusive admin dentro do perfil de entregador): só as entregas DELE
+        const _nm = x => String(x||'').trim().toLowerCase();
+        const _meu = _nm((typeof nomeEntregadorAtual === 'function' && nomeEntregadorAtual()) || usuarioLogado.nome);
+        resultados = resultados.filter(p => _nm(getNomeReserva(p)) === _meu);
+      }
       if(turnoFiltro) resultados = resultados.filter(p => turnoDe(p) === turnoFiltro);       // almoço ou jantar
       pagina = 1;
       try{ if(typeof _cachePedidosCustoMaster !== 'undefined' && _cachePedidosCustoMaster){ resultados.forEach(p=>{ if(p && p.id!=null && !_cachePedidosCustoMaster[p.id]) _cachePedidosCustoMaster[p.id] = p; }); } }catch(e){}
@@ -21296,14 +21345,15 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     if(!p) return;
     window.pbnFecharModalCard();
     let card = '';
-    try{ card = window.cardPedido(p, 0, [p], {busca:true}); }catch(e){ console.warn('modal card', e); return; }
+    try{ card = window.cardPedido(p, 0, [p], {busca:true, acaoExtra:_htmlBtnFinalizarModal(p)}); }catch(e){ console.warn('modal card', e); return; }
     const m = document.createElement('div');
     m.id = 'pbnModalCard';
     m.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
     m.onclick = function(ev){ if(ev.target === m) window.pbnFecharModalCard(); };
     m.innerHTML = '<div style="width:100%;max-width:420px;max-height:92vh;overflow:auto">'
       + '<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button type="button" class="btn small" onclick="pbnFecharModalCard()" style="padding:7px 12px;font-size:12px"><i class=uii-sclose></i> Fechar</button></div>'
-      + '<div class="pedidos-grid" style="display:block">'+card+'</div></div>';
+      + '<div class="pedidos-grid" style="display:block">'+card+'</div>'
+      + '</div>';
     document.body.appendChild(m);
   };
   window.pbnAbrirCompleto = function(id){
