@@ -512,6 +512,7 @@ body.modo-entregador .btn-entregador-localizador{
 #entregadorTopRow.uma-barra{grid-template-columns:1fr}
 #entregadorTopRow .card{margin:0;display:flex;flex-direction:column}
 #filtroDiaPedidos{margin:8px 12px 0;padding:10px 12px;background:#161a22;border:1px solid #2c3340;border-radius:12px;display:none}
+body.usr-master #filtroDiaPedidos{display:none !important}
 #filtroDiaPedidos .fd-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #entregadorTopRow #cardAddPedido{border-color:#3a3a2a;background:linear-gradient(180deg,#1a1a1e,#161a22)}
 #entregadorTopRow #cardAddPedido input#inputPedido{padding:16px 14px;font-size:16px;font-weight:700;border-radius:12px;border-width:2px;width:100%}
@@ -1323,7 +1324,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 071226.225405</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 071226.230852</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2390,6 +2391,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <button type="button" class="btn small" data-pbn-turno="almoco" onclick="pbnTurno('almoco')" style="font-size:11px;padding:7px 10px"><i class=uii-sun></i> Almoço</button>
 <button type="button" class="btn small" data-pbn-turno="jantar" onclick="pbnTurno('jantar')" style="font-size:11px;padding:7px 10px"><i class=uii-moon></i> Jantar</button>
 </div>
+<div id="pbnEntBox" style="display:none"><div style="font-size:10px;color:#8b93a7;font-weight:800;margin:10px 0 5px">ENTREGADOR</div><div id="pbnEntChips" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
 <div class="barra-rotas-pedidos" style="display:flex;justify-content:flex-start;margin-top:10px"><button type="button" class="btn small btn-rotas-toggle" onclick="toggleRotasPedidos()" style="font-size:11px;padding:8px 12px">🧭 Separar por rotas</button></div>
 <div id="pbnResultado"></div>
 </div>
@@ -13791,6 +13793,19 @@ function _htmlPedidosPorRotas(pedidos, ord){
     return '<div style="margin:8px 0 2px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f0c14a;padding:2px 2px 3px"><span>'+base+nome+'</span><span style="color:#8b93a7;font-weight:700">'+montarItensAgrupados(r.pedidos).length+' entrega(s)</span></div>'+ps.map(_htmlLinhaPedido).join('')+'</div>';
   }).join('');
 }
+/** Admin: cards separados por ENTREGADOR e ROTA. */
+function _htmlCardsPorRotas(pedidos){
+  const porEnt = {};
+  (pedidos||[]).forEach(p=>{ const n = String(getNomeReserva(p)||'').trim(); (porEnt[n] = porEnt[n] || []).push(p); });
+  const nomes = Object.keys(porEnt).sort((a,b)=>{ if(!a) return 1; if(!b) return -1; return a.localeCompare(b); });
+  const blocos = [];
+  nomes.forEach(n=>{ _ordenarRotasExibicao(getRotasByEntregador(porEnt[n], { uniao: true })).forEach(r=>blocos.push({n, r})); });
+  return blocos.map(({n, r})=>{
+    const base = r.uniao ? ('🔗 ROTA UNIDA - ' + r.horario) : (r.avulsa ? ('ROTA AVULSA - ' + r.horario) : ('ROTA - ' + r.horario));
+    const cards = r.pedidos.map((p,i)=>{ try{ return window.cardPedido(p, i, r.pedidos, {busca:true}); }catch(e){ return ''; } }).join('');
+    return '<div style="margin:10px 0 2px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#f0c14a;padding:2px 2px 3px"><span>'+base+' · '+(n || 'Em espera')+'</span><span style="color:#8b93a7;font-weight:700">'+montarItensAgrupados(r.pedidos).length+' entrega(s)</span></div><div class="pedidos-grid" style="padding:4px 0">'+cards+'</div></div>';
+  }).join('');
+}
 /** Aba Pedidos do entregador: LISTA separada por DIA (dias fixos). Botão liga/desliga a separação por ROTA dentro de cada dia. */
 function _htmlListaPedidos(lista, ordFn, porRotas){
   const porData = {};
@@ -13859,7 +13874,15 @@ function _atualizarBarraFiltroTurno(){
   const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && !!usuarioLogado);
   const ehAdmin = !!(usuarioLogado && usuarioLogado.isMaster);
   filtroTurnoPedidos = '';
-  document.querySelectorAll('.barra-rotas-pedidos').forEach(b=>{ b.style.display = ehAdmin ? 'none' : 'flex'; });   // visível por padrão; só o admin não vê
+  document.body.classList.toggle('usr-master', ehAdmin);
+  document.querySelectorAll('.barra-rotas-pedidos').forEach(b=>{ b.style.display = 'flex'; });
+  // Admin: ao abrir a aba Pedidos, já mostra a pesquisa do dia de hoje (todos os entregadores, com os botões de filtro)
+  if(naAba && ehAdmin){
+    if(window._pbnUltAba !== 'pedidos' && window.pbnDiaAtalho){
+      window._pbnUltAba = 'pedidos';
+      setTimeout(function(){ try{ const d = document.getElementById('pbnDia'); const t = document.getElementById('buscaNumPedido'); if(d && !d.value && !(t && t.value.trim()) && window.pbnDiaAtalho) window.pbnDiaAtalho('hoje'); }catch(e){} }, 0);
+    }
+  } else if(!(naAba && ehAdmin)){ window._pbnUltAba = naAba ? 'pedidos' : ''; }
   document.querySelectorAll('.btn-rotas-toggle').forEach(br=>{ br.textContent = mostrarRotasPedidos ? '🧭 Ocultar rotas' : '🧭 Separar por rotas'; br.className = 'btn small btn-rotas-toggle' + (mostrarRotasPedidos ? ' primary' : ''); });
   const vt = document.getElementById('viewTurnos');
   if(vt) vt.classList.toggle('cor-turno', naAba);
@@ -21165,8 +21188,8 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
   setInterval(sincronizarBotaoRelatorios, 1000);
 
   /* ---------- busca por nº na aba Pedidos (todos os usuários): período, paginação e resultados separados por dia ---------- */
-  let tokBusca = 0, timerBusca = null, resultados = [], pagina = 1, periodo = '30d', turnoFiltro = '';
-  const porPag = () => (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster) ? 24 : 50;   // entregador: 50 por página
+  let tokBusca = 0, timerBusca = null, resultados = [], resultadosTodos = [], entFiltro = '', pagina = 1, periodo = '30d', turnoFiltro = '';
+  const porPag = () => (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.isMaster) ? 100 : 50;   // admin: 100 por página | entregador: 50
   const NOMES_DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
   const moeda = v => 'R$ ' + (Number(v)||0).toFixed(2).replace('.', ',');
   function _addDiasISO(iso, n){ const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
@@ -21226,9 +21249,11 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
       return '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:#6ab7ff;padding:4px 2px;border-bottom:1px solid #2c3340">'
         + '<span>'+esc(rotuloDia(d))+'</span><span style="font-size:10px;color:#8b93a7;font-weight:700">'+lista.length+' pedido(s)</span></div>'
         + (ehAdminBusca()
-          ? '<div class="pedidos-grid" style="padding:8px 0 4px">' + lista.map((p,i)=>{
-              try{ return window.cardPedido(p, i, lista, {busca:true}); }catch(e){ console.warn('card busca', e); return cardLinha(p); }
-            }).join('') + '</div></div>'
+          ? (mostrarRotasPedidos
+              ? '<div style="padding:4px 0">' + _htmlCardsPorRotas(lista) + '</div></div>'
+              : '<div class="pedidos-grid" style="padding:8px 0 4px">' + lista.map((p,i)=>{
+                  try{ return window.cardPedido(p, i, lista, {busca:true}); }catch(e){ console.warn('card busca', e); return cardLinha(p); }
+                }).join('') + '</div></div>')
           : '<div style="padding:6px 0 4px">' + (mostrarRotasPedidos ? _htmlPedidosPorRotas(lista) : lista.map(linhaFina).join('')) + '</div></div>');
     }).join('');
   }
@@ -21270,6 +21295,37 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     });
     const c = $('pbnCustom'); if(c) c.style.display = (periodo === 'custom') ? 'flex' : 'none';
   }
+  const _nmx = x => String(x||'').trim().toLowerCase();
+  function filtrarEnt(lista){ return (ehAdminBusca() && entFiltro) ? lista.filter(p => _nmx(getNomeReserva(p)) === _nmx(entFiltro)) : lista; }
+  function atualizarStatus(){
+    const st = $('pbnStatus'); if(!st) return;
+    st.style.color = '#8b93a7';
+    const diaTxt = diaAtual() ? (' em ' + ((typeof formatarDataBR === 'function') ? formatarDataBR(diaAtual(), true) : diaAtual())) : '';
+    const turnoTxt = turnoFiltro ? (' · ' + (turnoFiltro === 'almoco' ? 'almoço' : 'jantar')) : '';
+    const entTxt = (ehAdminBusca() && entFiltro) ? (' · ' + entFiltro) : '';
+    st.textContent = resultados.length ? (resultados.length + ' pedido(s)' + diaTxt + turnoTxt + entTxt + (resultadosTodos.length >= 1000 ? ' (mostrando os 1000 mais recentes)' : '')) : '';
+  }
+  /** Admin: filtro por ENTREGADOR (botões). Padrão: todos. */
+  function renderChipsEnt(){
+    const box = $('pbnEntBox'), c = $('pbnEntChips'); if(!box || !c) return;
+    if(!ehAdminBusca()){ box.style.display = 'none'; return; }
+    const nomes = {};
+    resultadosTodos.forEach(p=>{ const n = String(getNomeReserva(p)||'').trim(); if(n) nomes[_nmx(n)] = n; });
+    if(entFiltro) nomes[_nmx(entFiltro)] = entFiltro;
+    const lista = Object.keys(nomes).map(k=>nomes[k]).sort((a,b)=>a.localeCompare(b));
+    box.style.display = lista.length ? 'block' : 'none';
+    const attr = x => String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    c.innerHTML = '<button type="button" class="btn small'+(!entFiltro?' primary':'')+'" onclick="pbnEntregador(\'\')" style="font-size:11px;padding:7px 10px">Todos</button>'
+      + lista.map(n=>'<button type="button" class="btn small'+(_nmx(n)===_nmx(entFiltro)?' primary':'')+'" data-ent="'+attr(n)+'" onclick="pbnEntregador(this.getAttribute(\'data-ent\'))" style="font-size:11px;padding:7px 10px">'+attr(n)+'</button>').join('');
+  }
+  window.pbnEntregador = function(n){
+    entFiltro = n || '';
+    resultados = filtrarEnt(resultadosTodos);
+    pagina = 1;
+    atualizarStatus();
+    renderChipsEnt();
+    renderPagina();
+  };
   function renderPagina(){
     const box = $('pbnResultado'); if(!box) return;
     if(!consultaAtiva()){ box.innerHTML = ''; return; }      // sem busca: a lista padrão (hoje) já aparece abaixo
@@ -21298,7 +21354,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     const q = termoAtual();
     aplicarEstadoBusca();
     atualizarChips();
-    if(!consultaAtiva()){ ++tokBusca; resultados = []; pagina = 1; box.innerHTML = ''; st.textContent = ''; return; }   // só mostra resultado depois de digitar
+    if(!consultaAtiva()){ ++tokBusca; resultados = []; resultadosTodos = []; pagina = 1; box.innerHTML = ''; st.textContent = ''; renderChipsEnt(); return; }   // só mostra resultado depois de digitar
     const tok = ++tokBusca;
     st.style.color = '#8b93a7'; st.textContent = 'Buscando...';
     try{
@@ -21320,11 +21376,12 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
         resultados = resultados.filter(p => _nm(getNomeReserva(p)) === _meu);
       }
       if(turnoFiltro) resultados = resultados.filter(p => turnoDe(p) === turnoFiltro);       // almoço ou jantar
+      resultadosTodos = resultados;
+      resultados = filtrarEnt(resultadosTodos);
       pagina = 1;
       try{ if(typeof _cachePedidosCustoMaster !== 'undefined' && _cachePedidosCustoMaster){ resultados.forEach(p=>{ if(p && p.id!=null && !_cachePedidosCustoMaster[p.id]) _cachePedidosCustoMaster[p.id] = p; }); } }catch(e){}
-      const diaTxt = diaAtual() ? (' em ' + ((typeof formatarDataBR === 'function') ? formatarDataBR(diaAtual(), true) : diaAtual())) : '';
-      const turnoTxt = turnoFiltro ? (' · ' + (turnoFiltro === 'almoco' ? 'almoço' : 'jantar')) : '';
-      st.textContent = resultados.length ? (resultados.length + ' pedido(s)' + diaTxt + turnoTxt + (resultados.length >= 1000 ? ' (mostrando os 1000 mais recentes)' : '')) : '';
+      atualizarStatus();
+      renderChipsEnt();
       renderPagina();
     }catch(e){
       if(tok !== tokBusca) return;
