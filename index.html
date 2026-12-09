@@ -1324,7 +1324,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 071226.230852</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 091226.124931</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -4641,6 +4641,139 @@ function abrirRelDiaADia(seg){
   m.style.display = 'flex';
 }
 function fecharRelDiaADia(){ const m=document.getElementById('modalRelDia'); if(m) m.style.display='none'; }
+
+/* ===== HISTÓRICO DE PAGAMENTOS (aba Faturamento): data, nome e valor líquido de cada pagamento ===== */
+let _histRows = [], _histFiltro = '', _histSeq = 0;
+function fecharHistoricoPagamentos(){ const m = document.getElementById('modalHistPag'); if(m) m.remove(); _histSeq++; }
+function _histEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _histLiquidoGravado(r){
+  const chaves = ['valor_liquido','liquido','total_liquido','liquido_pago','valor_pago','total_pago'];
+  for(const k of chaves){ if(r && r[k] !== undefined && r[k] !== null && r[k] !== '' && !isNaN(Number(r[k]))) return Number(r[k]); }
+  return null;
+}
+function _histDesenhar(){
+  const lista = document.getElementById('histPagLista'); if(!lista) return;
+  const nome = _histFiltro.trim().toLowerCase();
+  const rows = _histRows.filter(r => !nome || String(r.nome||'').trim().toLowerCase() === nome);
+  let total = 0, temTotal = false;
+  const html = rows.map(r=>{
+    const d = formatarDataBR(String(r.data).slice(0,10), true);
+    const sem = r.semana ? ('Sem. ' + _numSemanaISO(String(r.semana).slice(0,10))) : '';
+    let val;
+    if(r.liq === undefined) val = '<span style="color:#8b93a7;font-weight:700">calculando…</span>';
+    else if(r.liq === null) val = '<span style="color:#8b93a7">—</span>';
+    else { total += r.liq; temTotal = true; val = '<b style="color:#3dcc8a">' + _fmtMoedaBR(r.liq) + '</b>' + (r.calc ? '<div style="font-size:9px;color:#8b93a7;font-weight:600">calculado</div>' : ''); }
+    return '<div style="display:grid;grid-template-columns:92px 1fr auto;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid #20262f;font-size:13px">'
+      + '<div style="color:#e6e8ef;font-weight:800">' + _histEsc(d) + '</div>'
+      + '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6e8ef">' + _histEsc(r.nome||'—') + (sem ? ' <span style="color:#8b93a7;font-size:10px">· ' + sem + '</span>' : '') + '</div>'
+      + '<div style="text-align:right">' + val + '</div></div>';
+  }).join('');
+  lista.innerHTML = html || '<div style="text-align:center;color:#8b93a7;font-size:12px;padding:18px">Nenhum pagamento registrado.</div>';
+  const t = document.getElementById('histPagTotal');
+  if(t) t.innerHTML = rows.length ? (rows.length + ' pagamento(s)' + (temTotal ? ' · Total líquido: <b style="color:#3dcc8a">' + _fmtMoedaBR(total) + '</b>' : '')) : '';
+}
+function histPagFiltrar(v){ _histFiltro = v || ''; _histDesenhar(); }
+async function abrirHistoricoPagamentos(){
+  const client = getSb(); if(!client){ alert('Supabase não configurado'); return; }
+  fecharHistoricoPagamentos();
+  const seq = ++_histSeq;
+  const ehMaster = !!(usuarioLogado && usuarioLogado.isMaster && !usuarioLogado.viaMaster);
+  const meuNome = ehMaster ? '' : String(nomeEntregadorAtual()||'');
+  const m = document.createElement('div');
+  m.id = 'modalHistPag';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+  m.onclick = function(ev){ if(ev.target === m) fecharHistoricoPagamentos(); };
+  m.innerHTML = '<div style="width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;background:#161a22;border:1px solid #2c3340;border-radius:16px;overflow:hidden">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #2c3340"><div><div style="font-size:15px;font-weight:900;color:#f0c14a">📜 Histórico de pagamentos</div><div style="font-size:11px;color:#8b93a7;margin-top:2px">' + (ehMaster ? 'Todos os entregadores' : _histEsc(meuNome)) + '</div></div>'
+    + '<button type="button" class="btn small" onclick="fecharHistoricoPagamentos()" style="padding:7px 12px;font-size:12px">Fechar</button></div>'
+    + (ehMaster ? '<div style="padding:10px 16px 0"><select id="histPagSel" onchange="histPagFiltrar(this.value)" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid #2c3340;background:#0e1118;color:#fff;font-size:13px"><option value="">Todos os entregadores</option></select></div>' : '')
+    + '<div style="display:grid;grid-template-columns:92px 1fr auto;gap:8px;padding:10px 20px 4px;font-size:10px;font-weight:800;color:#8b93a7;letter-spacing:.06em"><span>DATA</span><span>NOME</span><span style="text-align:right">LÍQUIDO</span></div>'
+    + '<div id="histPagLista" style="overflow:auto;padding:0 16px;flex:1"><div style="text-align:center;color:#8b93a7;font-size:12px;padding:18px">Carregando…</div></div>'
+    + '<div id="histPagTotal" style="padding:10px 16px;border-top:1px solid #2c3340;font-size:12px;color:#e6e8ef;text-align:right"></div></div>';
+  document.body.appendChild(m);
+  _histRows = []; _histFiltro = '';
+  let rows = [];
+  try{
+    let q = client.from('repasse_entregador').select('*').order('data',{ascending:false}).limit(500);
+    if(!ehMaster) q = q.ilike('nome', meuNome);
+    const r = await q;
+    if(r.error) throw r.error;
+    // Só semanas já fechadas (não entra a semana ainda aberta no faturamento).
+    // Ex.: se a semana 49 ainda está "A pagar", histórico mostra até a 48.
+    // Limite: últimos 12 meses.
+    const hoje = (typeof getHojeSP === 'function') ? getHojeSP() : new Date().toISOString().slice(0,10);
+    let segCorte = _semanaSegDom(hoje).seg; // segunda da semana corrente
+    try{
+      const vis = (typeof _semanasVisiveisCusto === 'function') ? _semanasVisiveisCusto() : [];
+      if(vis && vis.length){
+        // a mais antiga ainda visível no quadro (ex.: semana anterior antes de qua 22h)
+        segCorte = vis.map(s => s.seg).sort()[0];
+      }
+    }catch(e){}
+    const d12 = new Date(hoje + 'T12:00:00Z');
+    d12.setUTCFullYear(d12.getUTCFullYear() - 1);
+    const lim12 = d12.toISOString().slice(0,10);
+    const segLim12 = _semanaSegDom(lim12).seg;
+    rows = (r.data||[]).filter(x => {
+      if(!x || !x.data) return false;
+      let sem = String(x.semana || '').slice(0,10);
+      if(sem && /^\d{4}-\d{2}-\d{2}$/.test(sem)){
+        sem = _semanaSegDom(sem).seg; // normaliza p/ segunda
+        return sem < segCorte && sem >= segLim12;
+      }
+      const dt = String(x.data || '').slice(0,10);
+      return dt < segCorte && dt >= lim12;
+    });
+  }catch(e){
+    const l = document.getElementById('histPagLista');
+    if(l) l.innerHTML = '<div style="text-align:center;color:#ff6b6b;font-size:12px;padding:18px">Erro ao carregar: ' + _histEsc(e.message||e) + '</div>';
+    return;
+  }
+  if(seq !== _histSeq) return;
+  // Valor gravado 0 costuma ser placeholder (pagamento registrado sem líquido).
+  // Só confia no valor gravado quando for > 0; caso contrário recalcula pela semana.
+  rows.forEach(r=>{
+    const g = _histLiquidoGravado(r);
+    if(g !== null && g > 0){ r.liq = g; r.calc = false; }
+    else { r.liq = undefined; r.calc = false; }
+  });
+  _histRows = rows;
+  const sel = document.getElementById('histPagSel');
+  if(sel){
+    const nomes = {}; rows.forEach(r=>{ const n = String(r.nome||'').trim(); if(n) nomes[n.toLowerCase()] = n; });
+    Object.keys(nomes).map(k=>nomes[k]).sort((a,b)=>a.localeCompare(b)).forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+  }
+  _histDesenhar();
+  // Sem valor líquido gravado na linha: calcula pela semana paga (bruto − consumos + reembolsos), igual ao quadro da semana
+  const pend = rows.filter(r => r.liq === undefined);
+  if(!pend.length) return;
+  let mapaId = {};
+  try{ const re = await client.from('entregadores').select('id,nome'); (re.data||[]).forEach(e=>{ mapaId[String(e.nome||'').trim().toLowerCase()] = String(e.id); }); }catch(e){}
+  for(let i=0;i<pend.length;i+=4){
+    if(seq !== _histSeq) return;
+    await Promise.all(pend.slice(i,i+4).map(async r=>{
+      try{
+        let seg = String(r.semana||'').slice(0,10);
+        if(!seg || !/^\d{4}-\d{2}-\d{2}$/.test(seg)){
+          // fallback: usa a data do pagamento para achar a segunda da semana
+          const dt = String(r.data||'').slice(0,10);
+          if(!dt){ r.liq = null; return; }
+          seg = _semanaSegDom(dt).seg;
+        } else {
+          // normaliza para a segunda-feira da semana (caso gravação tenha outro dia)
+          seg = _semanaSegDom(seg).seg;
+        }
+        const nome = String(r.nome||'').trim();
+        const idEnt = mapaId[nome.toLowerCase()] || (usuarioLogado && !ehMaster ? String(usuarioLogado.id||'') : '') || nome;
+        const { dom } = _semanaSegDom(seg);
+        const dados = await _carregarDadosSemanaCusto(client, seg, dom, nome, idEnt);
+        r.liq = Number(dados.liquido)||0; r.calc = true;
+      }catch(e){ console.warn('hist pag liquido', e); r.liq = null; }
+    }));
+    if(seq !== _histSeq) return;
+    _histDesenhar();
+  }
+}
 function _htmlCardSemanaCusto(info, dados){
   const { seg, dom, label, periodo, isAnterior } = info;
   const { rep, repErro, porValor, porDia, porDiaTurno, bruto, liquido, totalConsumo, totalReembolso, consumos, consErro } = dados;
@@ -4863,7 +4996,7 @@ async function renderQuadroFaturamentoMaster(el){
 
   let html = `<div style="margin:10px 12px 6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
     <div style="font-size:14px;font-weight:900;color:#f0c14a"><i class=uii-schart-bars></i> Faturamento por entregador</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">`;
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" onclick="abrirHistoricoPagamentos()" style="font-size:11px;padding:8px 12px">📜 Histórico</button>`;
   if(ant){
     html += `<button type="button" class="btn small${semana===ant?' primary':''}" id="btnFatMasterAnt" onclick="window._fatMasterSemana='ant';renderQuadroFaturamentoSemana()" style="font-size:11px;padding:8px 12px">Semana ${ant.num||''} (a pagar)</button>`;
   }
@@ -4972,7 +5105,7 @@ async function renderQuadroFaturamentoSemana(){
 
   if(seq !== _quadroSemanaSeq) return;
 
-  let html = '';
+  let html = '<div style="margin:10px 12px 0;display:flex;justify-content:flex-start"><button type="button" class="btn small" onclick="abrirHistoricoPagamentos()" style="font-size:11px;padding:8px 12px">📜 Histórico</button></div>';
   // Se existe semana anterior (ainda no prazo de pagamento): ela fica aberta; a atual fica oculta com botão
   if(ant && atual){
     html += htmlAnt;
