@@ -1324,7 +1324,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 091226.124931</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 101226.220519</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2311,7 +2311,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <div class="card" style="width:100%;max-width:420px;margin:0;padding:14px 14px 12px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
     <h3 style="margin:0;color:#6ab7ff;font-size:16px;font-weight:900"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cmVjdCB4PSIxMiIgeT0iMjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjQiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjM0IiByPSI4IiBzdHJva2U9IiNFOEYwRkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjQgMjAgTDI4IDE0IEgzNiBMNDAgMjAiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-cam" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Ler QR do pedido</h3>
-    <button type="button" class="btn" onclick="fecharScannerQrPedido()" style="padding:6px 10px"><i class=uii-sclose></i></button>
+    <button type="button" class="btn" onclick="encerrarScannerQr()" style="padding:6px 10px"><i class=uii-sclose></i></button>
   </div>
   <div style="font-size:12px;color:#8b93a7;margin-bottom:10px;line-height:1.4">Quando o celular pedir, toque em <b style="color:#3dcc8a">Permitir</b>. Aponte para o QR — ao ler, <b style="color:#3dcc8a">adiciona na lista</b> e a câmera segue para o <b style="color:#f0c14a">próximo</b>. Toque em <b>Encerrar câmera</b> para voltar aos pedidos.</div>
   <div id="qrVideoWrap" style="position:relative;width:100%;aspect-ratio:3/4;max-height:55vh;background:#0e1118;border:1px solid #2c3340;border-radius:12px;overflow:hidden">
@@ -2320,7 +2320,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
     <div style="position:absolute;inset:18% 12%;border:2px dashed rgba(106,183,255,.65);border-radius:12px;pointer-events:none"></div>
   </div>
   <div id="qrScanStatus" style="font-size:12px;color:#8b93a7;text-align:center;margin:10px 0 6px;min-height:18px">Iniciando câmera…</div>
-  <button type="button" class="btn primary" style="width:100%;padding:12px;font-weight:900" onclick="fecharScannerQrPedido()"><i class=uii-check></i> Encerrar câmera</button>
+  <button type="button" class="btn primary" style="width:100%;padding:12px;font-weight:900" onclick="encerrarScannerQr()"><i class=uii-check></i> Encerrar câmera</button>
 </div>
 </div>
 <div class="card barra-oculta" id="cardAddPedido">
@@ -2333,7 +2333,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <input id="inputPedido" placeholder="# Número ou 6 dígitos WA" inputmode="text" autocomplete="off" onkeydown="if(event.key==='Enter') adicionarPedido()"/>
 <div style="display:flex;gap:8px;width:100%">
 <button class="btn primary btn-add-grande" style="flex:1.2" onclick="adicionarPedido()"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48bGluZSB4MT0iMTIiIHkxPSI1IiB4Mj0iMTIiIHkyPSIxOSIvPjxsaW5lIHgxPSI1IiB5MT0iMTIiIHgyPSIxOSIgeTI9IjEyIi8+PC9zdmc+" alt="" class="ui-ico ui-ico-plus" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Adicionar</button>
-<button class="btn blue btn-add-grande" id="btnQrPedido" style="flex:0.8;background:#1a2a3a;border-color:#2a4a5a;color:#6ab7ff" onclick="abrirScannerQrPedido()" title="Ler QR Code do pedido"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cmVjdCB4PSIxMiIgeT0iMjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjQiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjM0IiByPSI4IiBzdHJva2U9IiNFOEYwRkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjQgMjAgTDI4IDE0IEgzNiBMNDAgMjAiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-cam" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> QR</button>
+<button class="btn blue btn-add-grande" id="btnQrPedido" style="flex:0.8;background:#1a2a3a;border-color:#2a4a5a;color:#6ab7ff" onclick="abrirScannerQrPedido()" title="Ler QR Code do pedido"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cmVjdCB4PSIxMiIgeT0iMjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjQiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjM0IiByPSI4IiBzdHJva2U9IiNFOEYwRkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjQgMjAgTDI4IDE0IEgzNiBMNDAgMjAiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-cam" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> QR</button><button class="btn" id="btnFilaRota" style="display:none;flex:0.7;background:#1c1c12;border-color:#5a4a2a;color:#f0c14a" onclick="abrirModalFilaRota()" title="Pedidos lidos na câmera aguardando iniciar a rota">📋 Fila (0)</button>
 </div>
 </div>
 <div id="addStatus" style="font-size:11px;color:#8b93a7;margin-top:8px"></div>
@@ -9879,6 +9879,111 @@ async function abrirScannerQrPedido(){
   }
 }
 
+
+/* ===== FILA DO QR: pedidos lidos na câmera ficam numa fila até o entregador tocar em "Iniciar a rota" ===== */
+let _filaRota = null, _filaDono = '', _filaOrigem = 'camera';
+function _filaKey(){ return 'bat_fila_rota_' + String((usuarioLogado && (usuarioLogado.lower || usuarioLogado.nome)) || '').toLowerCase(); }
+function _filaIds(){
+  const dono = _filaKey();
+  if(_filaRota === null || _filaDono !== dono){
+    _filaDono = dono;
+    try{ const a = JSON.parse(localStorage.getItem(dono) || '[]'); _filaRota = Array.isArray(a) ? a.map(String) : []; }catch(e){ _filaRota = []; }
+  }
+  return _filaRota;
+}
+function _filaSalvar(){ try{ localStorage.setItem(_filaKey(), JSON.stringify(_filaIds())); }catch(e){} _filaAtualizarBtn(); }
+function _filaTem(id){ try{ if(!usuarioLogado || usuarioLogado.isMaster) return false; return _filaIds().includes(String(id)); }catch(e){ return false; } }
+function _filaAdd(id){ const f = _filaIds(); if(!f.includes(String(id))){ f.push(String(id)); _filaSalvar(); } }
+function _filaRemover(id){ _filaRota = _filaIds().filter(x => x !== String(id)); _filaSalvar(); }
+function _filaAtualizarBtn(){
+  const b = document.getElementById('btnFilaRota'); if(!b) return;
+  const n = (usuarioLogado && !usuarioLogado.isMaster) ? _filaIds().length : 0;
+  b.style.display = n ? '' : 'none';
+  b.textContent = '📋 Fila (' + n + ')';
+}
+function encerrarScannerQr(){
+  _filaOrigem = 'camera';
+  fecharScannerQrPedido();
+  try{ if(ehEntregadorComum() && _filaIds().length) abrirModalFilaRota(); }catch(e){}
+}
+function fecharModalFilaRota(){ const m = document.getElementById('modalFilaRota'); if(m) m.remove(); _filaAtualizarBtn(); }
+function _filaPedido(id){ return todosPedidos.find(x => String(x.id) === String(id)) || null; }
+function abrirModalFilaRota(){
+  fecharModalFilaRota();
+  const ids = _filaIds();
+  const e = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const linhas = ids.map(id=>{
+    const p = _filaPedido(id);
+    const idq = String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<div style="display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #20262f">'
+      + '<div style="flex:1;min-width:0;font-size:12px;color:#e6e8ef"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>#' + e(p ? (p.numero_pedido||'?') : '?') + '</b> - ' + e(p ? (p.cliente_nome||'—') : 'Pedido') + '</div>'
+      + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8b93a7;font-size:11px;margin-top:2px">' + e(p ? (p.cliente_endereco||'Sem endereço') : '') + '</div></div>'
+      + '<button type="button" class="btn small" onclick="filaExcluirPedido(\'' + idq + '\')" style="flex:0 0 auto;padding:7px 10px;font-size:11px;background:#2a1a1a;border-color:#5a2a2a;color:#ff8a8a">Excluir</button></div>';
+  }).join('');
+  const m = document.createElement('div');
+  m.id = 'modalFilaRota';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+  m.innerHTML = '<div style="width:100%;max-width:460px;max-height:90vh;display:flex;flex-direction:column;background:#161a22;border:1px solid #2c3340;border-radius:16px;overflow:hidden">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #2c3340"><div><div style="font-size:15px;font-weight:900;color:#f0c14a">📋 Fila da rota</div>'
+    + '<div id="filaSub" style="font-size:11px;color:#8b93a7;margin-top:2px">' + ids.length + ' pedido(s) aguardando o início da rota</div></div>'
+    + '<button type="button" class="btn small" onclick="fecharModalFilaRota()" style="padding:7px 12px;font-size:12px">Fechar</button></div>'
+    + '<div id="filaLista" style="overflow:auto;padding:0 14px;flex:1">' + (linhas || '<div style="text-align:center;color:#8b93a7;font-size:12px;padding:22px">A fila está vazia.</div>') + '</div>'
+    + '<div style="padding:12px 14px;border-top:1px solid #2c3340;display:flex;flex-direction:column;gap:8px">'
+    + '<button type="button" class="btn" onclick="filaContinuar()" style="width:100%;padding:12px;font-weight:800;background:#1a2a3a;border-color:#2a4a5a;color:#6ab7ff">' + (_filaOrigem === 'manual' ? '➕' : '📷') + ' Continuar adicionando</button>'
+    + '<button type="button" class="btn green" id="btnIniciarRota" onclick="filaIniciarRota()" style="width:100%;padding:14px;font-weight:900"' + (ids.length ? '' : ' disabled') + '>🚀 Iniciar a rota (' + ids.length + ')</button></div></div>';
+  document.body.appendChild(m);
+}
+function filaContinuar(){
+  fecharModalFilaRota();
+  if(_filaOrigem === 'manual'){ const i = document.getElementById('inputPedido'); if(i){ try{ i.scrollIntoView({block:'center'}); }catch(e){} try{ i.focus(); }catch(e){} } }
+  else abrirScannerQrPedido();
+}
+async function filaExcluirPedido(id){
+  try{
+    const ok = await removerReserva(id);
+    if(!ok){ try{ mostrarAlerta('Não foi possível devolver o pedido. Verifique a conexão e tente de novo.', {tipo:'erro'}); }catch(e){} return; }
+    pedidosVisiveisIds = pedidosVisiveisIds.filter(x => String(x) !== String(id));
+    const p = _filaPedido(id); if(p){ p.entregador_nome = null; p.entregador_added_at = null; }
+    try{ delete mapaReservas[id]; }catch(e){}
+    _filaRemover(id);
+    try{ render(); }catch(e){}
+    abrirModalFilaRota();          // redesenha a lista
+  }catch(e){ console.warn('filaExcluirPedido', e); }
+}
+async function filaIniciarRota(){
+  const ids = _filaIds().slice();
+  if(!ids.length) return;
+  const modal = document.getElementById('modalFilaRota');
+  if(modal) modal.style.display = 'none';
+  const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo'});
+  let conf = false;
+  try{
+    conf = await mostrarConfirmacao('Iniciar a rota com ' + ids.length + ' pedido(s)?\n\nHorário de partida: ' + hora + '\nOs pedidos entram na aba EM ROTA.', { titulo:'Iniciar a rota', okTexto:'Iniciar rota', cancelarTexto:'Voltar' });
+  }catch(e){ conf = false; }
+  if(!conf){ if(modal) modal.style.display = 'flex'; return; }
+  const client = getSb();
+  const nome = nomeEntregadorAtual();
+  const ts = new Date().toISOString();          // MESMO horário para todos = horário de partida da rota
+  for(const id of ids){
+    try{
+      if(client){
+        const {error} = await client.from('pedidos_entrega_dia').update({ entregador_added_at: ts, entregador_nome_added: nome }).eq('id', id);
+        if(error){ try{ await registrarEntregadorAddedAt(id, nome, ts); }catch(e2){} }
+      }
+      const p = _filaPedido(id);
+      if(p){ p.entregador_added_at = ts; p.entregador_nome_added = nome; }
+      mapaReservasAt[String(id)] = ts;
+      try{ limparRotaAvulsa(id); }catch(e){}
+    }catch(e){ console.warn('filaIniciarRota', id, e); }
+  }
+  _filaRota = []; _filaSalvar();
+  fecharModalFilaRota();
+  try{ setAbaEntregador('rota'); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ if(typeof _alToast==='function') _alToast('🚀 Rota iniciada às ' + hora + ' com ' + ids.length + ' pedido(s)'); }catch(e){}
+  setTimeout(()=>{ try{ carregar(); }catch(e){} }, 400);
+}
+
 function fecharScannerQrPedido(silent){
   if(_qrRaf){ try{ cancelAnimationFrame(_qrRaf); }catch(e){} _qrRaf = null; }
   if(_qrStream){
@@ -9954,7 +10059,7 @@ async function _qrOnDetect(texto){
     if(ok){ algumOk = true; if(nums.length === 1) break; }
   }
   if(algumOk){
-    _qrSetStatus('✅ Adicionado! Aponte para o próximo QR…', '#3dcc8a');
+    _qrSetStatus('✅ Na fila (' + _filaIds().length + ')! Aponte para o próximo QR…', '#3dcc8a');
   }
   setTimeout(()=>{ _qrBusy = false; }, algumOk ? 1600 : 1000);
 }
@@ -10056,7 +10161,7 @@ async function adicionarPedidoViaQr(numRaw, opts){
       }
       if(st){ st.innerHTML = '<i class=uii-swarning></i> Já está na sua lista'; st.style.color = '#f0c14a'; }
       try{ render(); }catch(e){}
-      await feedback('Pedido #'+(pedido.numero_pedido||numRaw)+' já está na sua lista.', 'aviso');
+      await feedback(_filaTem(pedido.id) ? ('Pedido #'+(pedido.numero_pedido||numRaw)+' já está na fila.') : ('Pedido #'+(pedido.numero_pedido||numRaw)+' já está na sua lista.'), 'aviso');
       return false;
     }
 
@@ -10074,8 +10179,15 @@ async function adicionarPedidoViaQr(numRaw, opts){
       return false;
     }
     mapaReservas[pedido.id] = nomeEntregadorAtual();
+    if(continuo) _filaAdd(pedido.id);                                  // câmera: entra na FILA (só vai para Em rota ao iniciar a rota)
     if(pedido.grupo_entrega){
       try{ await autoReservarGrupo(pedido); }catch(e){ console.warn('qr autoReservarGrupo', e); }
+      if(continuo){
+        try{
+          const meu = String(nomeEntregadorAtual()||'').trim().toLowerCase();
+          todosPedidos.filter(x => x.grupo_entrega === pedido.grupo_entrega && String(getNomeReserva(x)||'').trim().toLowerCase() === meu).forEach(x => _filaAdd(x.id));
+        }catch(e){}
+      }
     }
     if(!todosPedidos.some(x=>x.id===pedido.id)){
       _todosPedidosPush(pedido);
@@ -10088,7 +10200,7 @@ async function adicionarPedidoViaQr(numRaw, opts){
     }
     try{ render(); }catch(e){}
     setTimeout(()=>{ try{ carregar(); }catch(e){} }, 400);
-    await feedback('✅ Pedido #'+(pedido.numero_pedido||numRaw)+' adicionado à lista', 'sucesso');
+    await feedback(continuo ? ('✅ Pedido #'+(pedido.numero_pedido||numRaw)+' na fila ('+_filaIds().length+')') : ('✅ Pedido #'+(pedido.numero_pedido||numRaw)+' adicionado à lista'), 'sucesso');
     return true;
   }catch(e){
     console.error('adicionarPedidoViaQr', e);
@@ -10229,7 +10341,7 @@ function abrirModalAddPedido(pedido){
   document.getElementById('addModalData').textContent = '📅 '+(pedido.data||'');
   const turno = getTurno(pedido);
   document.getElementById('addModalTurno').textContent = turno==='almoco' ? '☀️ Almoço' : '🌙 Jantar';
-  document.getElementById('addModalLoja').textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTIgMjggTDE2IDE2IEg0OCBMNTIgMjgiIHN0cm9rZT0iI0ZCOTIzQyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMTQgMjggVjUwIEg1MCBWMjgiIHN0cm9rZT0iI0ZCOTIzQyIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjYgMzggSDM4IFY1MCBIMjYgWiIgc3Ryb2tlPSIjRkI5MjNDIiBzdHJva2Utd2lkdGg9IjIuNSIgZmlsbD0ibm9uZSIvPgogIDwvc3ZnPg==" alt="" class="ui-ico ui-ico-store" style="width:11px;height:11px;vertical-align:-2px;object-fit:contain;"/> '+(pedido.loja||'—');
+  document.getElementById('addModalLoja').innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTIgMjggTDE2IDE2IEg0OCBMNTIgMjgiIHN0cm9rZT0iI0ZCOTIzQyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMTQgMjggVjUwIEg1MCBWMjgiIHN0cm9rZT0iI0ZCOTIzQyIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgICA8cGF0aCBkPSJNMjYgMzggSDM4IFY1MCBIMjYgWiIgc3Ryb2tlPSIjRkI5MjNDIiBzdHJva2Utd2lkdGg9IjIuNSIgZmlsbD0ibm9uZSIvPgogIDwvc3ZnPg==" alt="" class="ui-ico ui-ico-store" style="width:11px;height:11px;vertical-align:-2px;object-fit:contain;"/> '+String(pedido.loja||'—').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const loc = (pedido.localizador||'').toString().trim();
   document.getElementById('addModalLoc').textContent = loc ? ('🔑 Localizador: '+loc) : '';
   // Aviso de grupo no modal de adicionar
@@ -10509,10 +10621,17 @@ async function executarAdicionarPedido(){
     }
     if(ehEntregadorComum()){
       salvarPedidoVisivel(pedido);
+      _filaAdd(pedido.id);                                   // pedido digitado também entra na FILA (iniciar rota depois)
+      if(pedido.grupo_entrega){
+        try{
+          const meu = String(nomeEntregadorAtual()||'').trim().toLowerCase();
+          todosPedidos.filter(x => x.grupo_entrega === pedido.grupo_entrega && String(getNomeReserva(x)||'').trim().toLowerCase() === meu).forEach(x => _filaAdd(x.id));
+        }catch(e){}
+      }
     }
     document.getElementById('inputPedido').value='';
     const msgOk = ehEntregadorComum()
-      ? ('✅ Pedido #'+pedido.numero_pedido+' reservado para '+nomeEntregadorAtual()+' no Supabase ('+getTurno(pedido).toUpperCase()+'). Fica na lista até excluir.')
+      ? ('✅ Pedido #'+pedido.numero_pedido+' na fila ('+_filaIds().length+'). Toque em Iniciar a rota quando terminar.')
       : ('✅ Pedido #'+pedido.numero_pedido+' adicionado para '+nomeEntregadorAtual()+' (Master)'+((_resMaster && _resMaster.qtd>1)?(' · +'+(_resMaster.qtd-1)+' do grupo'):'')+'.');
     document.getElementById('addStatus').textContent = msgOk;
     document.getElementById('addStatus').style.color='#3dcc8a';
@@ -10520,6 +10639,7 @@ async function executarAdicionarPedido(){
     fecharModalAddPedido();
     render();
     setTimeout(()=>{ carregar(); try{ carregarControleDinheiro(); }catch(e){} }, 400);
+    if(ehEntregadorComum()){ _filaOrigem = 'manual'; try{ abrirModalFilaRota(); }catch(e){} }   // mostra a fila: continuar adicionando / excluir / iniciar rota
   }catch(e){
     if(statusEl){ statusEl.textContent='❌ '+(e.message||e); statusEl.style.color='#ff6b6b'; }
     if(btn){ btn.disabled=false; btn.innerHTML='<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBjMTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48bGluZSB4MT0iMTIiIHkxPSI1IiB4Mj0iMTIiIHkyPSIxOSIvPjxsaW5lIHgxPSI1IiB5MT0iMTIiIHgyPSIxOSIgeTI9IjEyIi8+PC9zdmc+" alt="" class="ui-ico ui-ico-plusg" style="width:14px;height:14px;vertical-align:-2px;object-fit:contain;"/> Adicionar'; }
@@ -14004,6 +14124,7 @@ function setFiltroTurnoPedidos(t){
   try{ render(); }catch(e){ console.warn('setFiltroTurnoPedidos', e); }
 }
 function _atualizarBarraFiltroTurno(){
+  try{ _filaAtualizarBtn(); }catch(e){}
   const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && !!usuarioLogado);
   const ehAdmin = !!(usuarioLogado && usuarioLogado.isMaster);
   filtroTurnoPedidos = '';
@@ -14048,7 +14169,7 @@ function render(){
    const dataAlvo = getDataFiltroEntregador();
    // Só pedidos deste entregador no dia selecionado (Hoje / Ontem / calendário)
    const _perOn = (filtroEntregador==='periodo' && _periodoOk());
-   base = todosPedidos.filter(p=> pedidosVisiveisIds.includes(p.id) && (_perOn ? ((p.data||'')>=periodoDe && (p.data||'')<=periodoAte) : (p.data||'')===dataAlvo));
+   base = todosPedidos.filter(p=> pedidosVisiveisIds.includes(p.id) && !_filaTem(p.id) && (_perOn ? ((p.data||'')>=periodoDe && (p.data||'')<=periodoAte) : (p.data||'')===dataAlvo));
  }
  let filtrados=base;
  if(busca) filtrados=base.filter(p=> (p.cliente_nome||'').toLowerCase().includes(busca) || String(p.numero_pedido||'').toLowerCase().includes(busca) || (p.localizador||'').toLowerCase().includes(busca) || (getNomeReserva(p)||'').toLowerCase().includes(busca) );
@@ -14699,7 +14820,7 @@ function fecharModalExcluirPedido(){
   const st = document.getElementById('excluirModalStatus');
   if(st){ st.textContent = ''; st.style.color = '#8b93a7'; }
   const btn = document.getElementById('btnExecutarExcluirPedido');
-  if(btn){ btn.disabled = false; btn.textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
+  if(btn){ btn.disabled = false; btn.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
 }
 
 function abrirModalExcluirPedido(id){
@@ -14728,7 +14849,7 @@ function abrirModalExcluirPedido(id){
   const st = document.getElementById('excluirModalStatus');
   if(st){ st.textContent = ''; st.style.color = '#8b93a7'; }
   const btn = document.getElementById('btnExecutarExcluirPedido');
-  if(btn){ btn.disabled = false; btn.textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
+  if(btn){ btn.disabled = false; btn.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
   try{ fecharModalMasterPedido(); }catch(e){}
   document.getElementById('modalExcluirPedido').style.display = 'flex';
 }
@@ -14766,7 +14887,7 @@ async function executarExcluirPedidoConfirmado(){
   }catch(e){
     console.error('excluirPedidoDefinitivo', e);
     if(statusEl){ statusEl.textContent = '❌ '+(e.message||e); statusEl.style.color = '#ff6b6b'; }
-    if(btn){ btn.disabled = false; btn.textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
+    if(btn){ btn.disabled = false; btn.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMjAgMjAgSDQ0IiBzdHJva2U9IiNGODcxNzEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjYgMjAgVjE0IEgzOCBWMjAiIHN0cm9rZT0iI0Y4NzE3MSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCAyMCBMMjAgNTAgSDQ0IEw0NiAyMCIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAyOCBWNDIgTTM2IDI4IFY0MiIgc3Ryb2tlPSIjRjg3MTcxIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-trash" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/> Excluir definitivo'; }
   }
 }
 
@@ -15605,13 +15726,15 @@ async function abrirModalTrocarConta(){
     if(error) throw error;
     const isM = (e) => !!(e && (e.is_master===true || e.is_master===1 || String(e.is_master).toLowerCase()==='true'));
     const entregadores = (data||[]).filter(e => e && e.nome && !isM(e) && String(e.nome).toLowerCase() !== 'master' && String(e.nome).toLowerCase() !== 'administrador');
-    _contasCache = [{ id: origem.id, nome: origem.nome, lower: (origem.lower||String(origem.nome).toLowerCase()), isMaster: true, abas_visiveis: null }]
+    _contasCache = [{ id: origem.id, nome: origem.nome, lower: (origem.lower||String(origem.nome).toLowerCase()), isMaster: true, abas_visiveis: null },
+        // Conta de TESTE: o próprio Administrador entrando como ENTREGADOR (só as funções do entregador)
+        { id: origem.id, nome: origem.nome, lower: (origem.lower||String(origem.nome).toLowerCase()), isMaster: false, teste: true, abas_visiveis: null }]
       .concat(entregadores.map(e => ({ id: e.id, nome: e.nome, lower: String(e.nome).toLowerCase(), isMaster: false, abas_visiveis: e.abas_visiveis })));
     const atual = usuarioLogado ? String(usuarioLogado.lower||usuarioLogado.nome||'').toLowerCase() : '';
     if(listaEl){
       listaEl.innerHTML = _contasCache.map((c,i)=>{
-        const ehAtual = String(c.lower||'').toLowerCase() === atual;
-        const rot = c.isMaster ? ('<i class=uii-scrown></i> ' + c.nome + ' <span style="font-size:10px;color:#8b93a7;font-weight:600">(voltar ao Administrador)</span>') : ('<i class=uii-moto></i> ' + c.nome);
+        const ehAtual = String(c.lower||'').toLowerCase() === atual && (c.isMaster ? !!(usuarioLogado && usuarioLogado.isMaster) : !(usuarioLogado && usuarioLogado.isMaster));
+        const rot = c.teste ? ('<i class=uii-moto></i> ' + c.nome + ' <span style="font-size:10px;color:#f0c14a;font-weight:600">(Entregador · conta de teste)</span>') : c.isMaster ? ('<i class=uii-scrown></i> ' + c.nome + ' <span style="font-size:10px;color:#8b93a7;font-weight:600">(voltar ao Administrador)</span>') : ('<i class=uii-moto></i> ' + c.nome);
         return `<button type="button" class="btn" ${ehAtual?'disabled':''} onclick="trocarContaIdx(${i})" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:12px 14px;font-size:14px;font-weight:800;${ehAtual?'opacity:.6;border-color:#3dcc8a;color:#3dcc8a':'border-color:#2a4a7a;color:#e6e8ef'}">
           <span>${rot}</span><span style="font-size:10px;color:${ehAtual?'#3dcc8a':'#6ab7ff'}">${ehAtual?'<i class=uii-check></i> conta atual':'Entrar <i class=uii-sarrow-right></i>'}</span></button>`;
       }).join('');
@@ -18738,13 +18861,13 @@ function abrirModalLigar(id){
     }
     const discar = '08007053040;' + loc;
     _ligarIfoodUri = 'tel:' + discar;
-    if(tit) tit.textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTggMTQgSDI4IEwzMiAyNCBMMjYgMjggQzMwIDM2IDM2IDQyIDQ0IDQ2IEw0OCA0MCBMNTggNDQgVjU0IEM1OCA1NiA1NiA1OCA1NCA1OCBDMzAgNTggMTAgMzggMTAgMTQgQzEwIDEyIDEyIDEwIDE0IDEwIFoiIHN0cm9rZT0iIzRBREU4MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-phone" style="width:14px;height:14px;vertical-align:-2px;object-fit:contain;"/> Ligar iFood';
+    if(tit) tit.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTggMTQgSDI4IEwzMiAyNCBMMjYgMjggQzMwIDM2IDM2IDQyIDQ0IDQ2IEw0OCA0MCBMNTggNDQgVjU0IEM1OCA1NiA1NiA1OCA1NCA1OCBDMzAgNTggMTAgMzggMTAgMTQgQzEwIDEyIDEyIDEwIDE0IDEwIFoiIHN0cm9rZT0iIzRBREU4MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-phone" style="width:14px;height:14px;vertical-align:-2px;object-fit:contain;"/> Ligar iFood';
     if(numEl) numEl.textContent = discar;
     if(boxI) boxI.style.display = 'block';
     if(boxE) boxE.style.display = 'none';
   } else {
     const plat = getLabelPlataformaExterna(pedido.numero_pedido);
-    if(tit) tit.textContent = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTggMTQgSDI4IEwzMiAyNCBMMjYgMjggQzMwIDM2IDM2IDQyIDQ0IDQ2IEw0OCA0MCBMNTggNDQgVjU0IEM1OCA1NiA1NiA1OCA1NCA1OCBDMzAgNTggMTAgMzggMTAgMTQgQzEwIDEyIDEyIDEwIDE0IDEwIFoiIHN0cm9rZT0iIzRBREU4MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-phone" style="width:14px;height:14px;vertical-align:-2px;object-fit:contain;"/> Ligar · ' + plat;
+    if(tit) tit.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNMTggMTQgSDI4IEwzMiAyNCBMMjYgMjggQzMwIDM2IDM2IDQyIDQ0IDQ2IEw0OCA0MCBMNTggNDQgVjU0IEM1OCA1NiA1NiA1OCA1NCA1OCBDMzAgNTggMTAgMzggMTAgMTQgQzEwIDEyIDEyIDEwIDE0IDEwIFoiIHN0cm9rZT0iIzRBREU4MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPC9zdmc+" alt="" class="ui-ico ui-ico-phone" style="width:14px;height:14px;vertical-align:-2px;object-fit:contain;"/> Ligar · ' + String(plat).replace(/&/g,'&amp;').replace(/</g,'&lt;');
     if(boxI) boxI.style.display = 'none';
     if(boxE) boxE.style.display = 'block';
     const inp = document.getElementById('ligarTelefone');
