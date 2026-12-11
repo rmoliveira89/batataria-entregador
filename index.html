@@ -83,6 +83,7 @@ input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2c3340;b
 .turno-header{display:flex;justify-content:space-between;align-items:center;margin:20px 12px 8px;padding:12px 14px;border-radius:12px;cursor:pointer}
 .turno-header.jantar{background:#1e1a2e;border:1px solid #3a2e5a}
 .turno-header.almoco{background:#1f1c12;border:1px solid #5a4a2a}
+.pedido-mini.na-fila{outline:1px dashed #f0c14a;outline-offset:-3px}
 
 
 /* ===== Aba Pedidos: a lista padrão (hoje) fica DENTRO do quadro da aba, igual ao resultado da busca ===== */
@@ -1324,7 +1325,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 101226.220519</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 101226.221752</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -9592,6 +9593,7 @@ async function removerReserva(pedidoId){
     }catch(e){ console.warn('removerReserva - falha ao limpar entregador_nome:', e); }
     try{ delete mapaReservasAt[String(pedidoId)]; }catch(e){}
     try{ limparRotaAvulsa(pedidoId); }catch(e){}
+    try{ _naFilaGravar([pedidoId], false); }catch(e){}
     return true;
   }catch(e){ console.warn('removerReserva exceção', e); return false; }
 }
@@ -9892,15 +9894,97 @@ function _filaIds(){
   return _filaRota;
 }
 function _filaSalvar(){ try{ localStorage.setItem(_filaKey(), JSON.stringify(_filaIds())); }catch(e){} _filaAtualizarBtn(); }
-function _filaTem(id){ try{ if(!usuarioLogado || usuarioLogado.isMaster) return false; return _filaIds().includes(String(id)); }catch(e){ return false; } }
-function _filaAdd(id){ const f = _filaIds(); if(!f.includes(String(id))){ f.push(String(id)); _filaSalvar(); } }
-function _filaRemover(id){ _filaRota = _filaIds().filter(x => x !== String(id)); _filaSalvar(); }
+function _filaTem(id){ try{ if(!usuarioLogado || usuarioLogado.isMaster) return false; if(_filaIds().includes(String(id))) return true; const p = _filaPedido(id); return !!(p && (p.na_fila === true || p.na_fila === 'true') && !_ehStatusFinalizado(p.status)); }catch(e){ return false; } }
+function _filaAdd(id){ const f = _filaIds(); _filaAddTs[String(id)] = Date.now(); const p = _filaPedido(id); if(p) p.na_fila = true; if(!f.includes(String(id))){ f.push(String(id)); _filaSalvar(); } try{ _naFilaGravar([id], true); }catch(e){} }
+function _filaRemover(id){ _filaRota = _filaIds().filter(x => x !== String(id)); _filaSalvar(); try{ _naFilaGravar([id], false); }catch(e){} }
 function _filaAtualizarBtn(){
   const b = document.getElementById('btnFilaRota'); if(!b) return;
   const n = (usuarioLogado && !usuarioLogado.isMaster) ? _filaIds().length : 0;
   b.style.display = n ? '' : 'none';
   b.textContent = '📋 Fila (' + n + ')';
 }
+
+/* ===== FILA no servidor (coluna pedidos_entrega_dia.na_fila): o admin enxerga e administra filas "perdidas" ===== */
+let _colNaFila = null, _filaAddTs = {};
+function _ehNaFila(p){
+  try{ return !!(p && (p.na_fila === true || p.na_fila === 'true' || p.na_fila === 't') && !_ehStatusFinalizado(p.status)); }catch(e){ return false; }
+}
+async function _naFilaGravar(ids, valor){
+  try{
+    const client = getSb(); if(!client || !ids || !ids.length || _colNaFila === false) return false;
+    const r = await client.from('pedidos_entrega_dia').update({ na_fila: !!valor }).in('id', ids);
+    if(r.error){ if(/na_fila|column|schema/i.test(String(r.error.message||''))) _colNaFila = false; return false; }
+    _colNaFila = true;
+    ids.forEach(id=>{ const p = todosPedidos.find(x => String(x.id) === String(id)); if(p) p.na_fila = !!valor; });
+    return true;
+  }catch(e){ return false; }
+}
+/** Entregador: reconcilia a fila local com o servidor (admin iniciou/devolveu) e recupera fila gravada em outro aparelho. */
+function _filaReconciliar(){
+  if(!usuarioLogado || usuarioLogado.isMaster) return;
+  const f = _filaIds();
+  let mudou = false;
+  const manter = f.filter(id=>{
+    const p = _filaPedido(id);
+    if(!p || !('na_fila' in p)) return true;
+    if(p.na_fila === true || p.na_fila === 'true' || p.na_fila === 't') return true;
+    if(Date.now() - (_filaAddTs[String(id)] || 0) < 20000) return true;   // acabou de entrar: espera o servidor refletir
+    mudou = true; return false;
+  });
+  if(mudou){ _filaRota = manter; try{ localStorage.setItem(_filaKey(), JSON.stringify(_filaRota)); }catch(e){} }
+  try{
+    todosPedidos.forEach(p=>{
+      if((p.na_fila === true || p.na_fila === 'true') && !_ehStatusFinalizado(p.status) && (pedidosVisiveisIds||[]).includes(p.id) && !_filaRota.includes(String(p.id))){ _filaRota.push(String(p.id)); mudou = true; }
+    });
+    if(mudou){ try{ localStorage.setItem(_filaKey(), JSON.stringify(_filaRota)); }catch(e){} }
+  }catch(e){}
+  _filaAtualizarBtn();
+}
+/** Admin: botões no card de pedido que está NA FILA de um entregador. */
+function _htmlAcoesNaFila(p){
+  const idq = String(p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return '<button type="button" class="btn" style="background:#1c1c12;color:#f0c14a;border-color:#5a4a2a" onclick="event.stopPropagation();masterFilaAcao(\'iniciar\',\''+idq+'\')"><span>▶</span><span>Iniciar rota</span></button>'
+       + '<button type="button" class="btn" style="background:#2a1a1a;color:#ff8a8a;border-color:#5a2a2a" onclick="event.stopPropagation();masterFilaAcao(\'espera\',\''+idq+'\')"><span>↩</span><span>Espera</span></button>';
+}
+async function masterFilaAcao(acao, id){
+  const client = getSb(); if(!client) return;
+  let p = todosPedidos.find(x => String(x.id) === String(id));
+  if(!p){ try{ const r = await client.from('pedidos_entrega_dia').select('*').eq('id', id).maybeSingle(); p = r.data || null; }catch(e){} }
+  if(!p){ alert('Pedido não encontrado'); return; }
+  const nome = String(getNomeReserva(p) || p.entregador_nome || '').trim();
+  if(acao === 'espera'){
+    if(!(await mostrarConfirmacao('Devolver o pedido #'+(p.numero_pedido||'?')+' para EM ESPERA?\n\nSai da fila de '+(nome||'entregador')+'.', { titulo:'Devolver para espera', okTexto:'Devolver', cancelarTexto:'Cancelar' }))) return;
+    const ok = await removerReserva(p.id);
+    if(!ok){ try{ mostrarAlerta('Não foi possível devolver o pedido.', {tipo:'erro'}); }catch(e){} return; }
+    await _naFilaGravar([p.id], false);
+    try{ delete mapaReservas[p.id]; p.entregador_nome = null; p.entregador_added_at = null; }catch(e){}
+  } else {
+    let ids = [];
+    try{
+      let q = client.from('pedidos_entrega_dia').select('id').eq('na_fila', true);
+      if(nome) q = q.ilike('entregador_nome', nome);
+      const r = await q;
+      ids = (r.data||[]).map(x => x.id);
+    }catch(e){}
+    if(!ids.includes(p.id)) ids.push(p.id);
+    if(!(await mostrarConfirmacao('Iniciar a rota de '+(nome||'entregador')+' com '+ids.length+' pedido(s) da fila?\n\nOs pedidos passam para EM ROTA agora.', { titulo:'Iniciar rota pelo admin', okTexto:'Iniciar rota', cancelarTexto:'Cancelar' }))) return;
+    const ts = new Date().toISOString();
+    for(const pid of ids){
+      try{
+        const {error} = await client.from('pedidos_entrega_dia').update({ entregador_added_at: ts, entregador_nome_added: nome || null }).eq('id', pid);
+        if(error){ try{ await registrarEntregadorAddedAt(pid, nome, ts); }catch(e2){} }
+        const q = todosPedidos.find(x => String(x.id) === String(pid));
+        if(q){ q.entregador_added_at = ts; }
+        mapaReservasAt[String(pid)] = ts;
+      }catch(e){ console.warn('masterFilaAcao iniciar', pid, e); }
+    }
+    await _naFilaGravar(ids, false);
+  }
+  try{ render(); }catch(e){}
+  setTimeout(()=>{ try{ carregar(); }catch(e){} }, 300);
+  try{ if(window.pbnRedesenhar) window.pbnRedesenhar(); }catch(e){}
+}
+
 function encerrarScannerQr(){
   _filaOrigem = 'camera';
   fecharScannerQrPedido();
@@ -9977,6 +10061,7 @@ async function filaIniciarRota(){
     }catch(e){ console.warn('filaIniciarRota', id, e); }
   }
   _filaRota = []; _filaSalvar();
+  try{ _naFilaGravar(ids, false); }catch(e){}
   fecharModalFilaRota();
   try{ setAbaEntregador('rota'); }catch(e){}
   try{ render(); }catch(e){}
@@ -12604,7 +12689,7 @@ function _pcBlocoHtml(p, rows, estado, multi){
     : (isCodigo
       ? `<span style="color:#3dcc8a;font-weight:800"><i class=uii-check></i> Finalizado${p.codigo_cliente ? ' · código '+_pcEsc(p.codigo_cliente) : ''}</span>`
       : `<span style="color:#f0c14a;font-weight:800"><i class=uii-syellow-circle></i> A entregar</span>`);
-  const entHtml = nomeRes ? `<span style="color:#6ab7ff">Em rota · <b>${_pcEsc(nomeRes)}</b></span>` : `<span style="color:#8b93a7"><i class=uii-wait></i> Em espera (sem entregador)</span>`;
+  const entHtml = nomeRes ? (_ehNaFila(p) ? `<span style="color:#f0c14a">📋 Na fila · <b>${_pcEsc(nomeRes)}</b></span>` : `<span style="color:#6ab7ff">Em rota · <b>${_pcEsc(nomeRes)}</b></span>`) : `<span style="color:#8b93a7"><i class=uii-wait></i> Em espera (sem entregador)</span>`;
   let recHtml = '';
   try{
     if(isFormaDinheiro(p)) recHtml = isRecebidoSim(p)
@@ -14124,6 +14209,7 @@ function setFiltroTurnoPedidos(t){
   try{ render(); }catch(e){ console.warn('setFiltroTurnoPedidos', e); }
 }
 function _atualizarBarraFiltroTurno(){
+  try{ _filaReconciliar(); }catch(e){}
   try{ _filaAtualizarBtn(); }catch(e){}
   const naAba = (typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'pedidos' && !!usuarioLogado);
   const ehAdmin = !!(usuarioLogado && usuarioLogado.isMaster);
@@ -14523,7 +14609,7 @@ function cardPedido(p, idx, lista, opts){
   const badgeEnt = isCodigo
     ? (usuarioLogado?.isMaster && nomeRes ? `${_bEntPre}${nomeRes}</span>` : '')
     : (nomeRes
-        ? `${_bEntPre}Em rota${usuarioLogado?.isMaster ? ' · '+nomeRes : ''}</span>`
+        ? (_ehNaFila(p) ? `<span class="badge" style="font-size:9px;padding:2px 6px;background:#2a2a1a;color:#f0c14a;border:1px solid #5a4a2a">📋 Na fila${usuarioLogado?.isMaster ? ' · '+nomeRes : ''}</span>` : `${_bEntPre}Em rota${usuarioLogado?.isMaster ? ' · '+nomeRes : ''}</span>`)
         : `${_bEspPre} Espera</span>`);
   const end = (p.cliente_endereco||'Sem endereço');
   const loja = p.loja||'';
@@ -14565,6 +14651,7 @@ function cardPedido(p, idx, lista, opts){
       // Finalizar embaixo em largura total
       acoes += `<button class="btn green pm-full" onclick="event.stopPropagation(); finalizarPedidoMaster('${p.id}')"><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyNCIgc3Ryb2tlPSIjNEFERTgwIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yMCAzMiBMMjggNDAgTDQ0IDI0IiBzdHJva2U9IiM0QURFODAiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8L3N2Zz4=" alt="" class="ui-ico ui-ico-check" style="width:15px;height:15px;vertical-align:-2px;object-fit:contain;"/></span><span>Finalizar</span></button>`;
     }
+    if(_ehNaFila(p)) acoes += _htmlAcoesNaFila(p);
     htmlAcoes = `<div class="pm-actions">${acoes}</div>`;
   } else {
     // ENTREGADOR - APLICA SEMPRE: mapa em cima, localizador embaixo com dobro tamanho
@@ -14600,11 +14687,12 @@ function cardPedido(p, idx, lista, opts){
     const idq = String(p.id==null?'':p.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     htmlAcoes = `<div class="pm-actions"><button type="button" class="btn blue" onclick="event.stopPropagation();pbnVerMapa('${idq}')"><span>🗺</span><span>Mapa</span></button>`
       + (isMasterUser ? `<button type="button" class="btn" style="background:#1a2638;color:#6ab7ff;border-color:#2a4a6a" onclick="event.stopPropagation();pbnEditar('${idq}')"><span>✏</span><span>Editar</span></button>` : '')
+      + ((isMasterUser && _ehNaFila(p)) ? _htmlAcoesNaFila(p) : '')
       + ((opts && opts.acaoExtra) || '')
       + `</div>`;
   }
   const tempoHtml = getHtmlTempoEntrega(p);
-  return `<div class="pedido-mini${isCodigo?' ok':''}${masterClass}${_enderecoAlterado(p)?' alterado':''}${_classeTurnoCard(p)}"${masterClickAttr}>
+  return `<div class="pedido-mini${isCodigo?' ok':''}${masterClass}${_enderecoAlterado(p)?' alterado':''}${_classeTurnoCard(p)}${_ehNaFila(p)?' na-fila':''}"${masterClickAttr}>
     <div class="pm-top">
       <div style="display:flex;align-items:flex-start;gap:6px">
         ${checkboxAgrupar}
@@ -14640,7 +14728,7 @@ function cardGrupoPedidos(item){
   const badgeEnt = todosConfirmados
     ? (isMasterUser && nomeRes ? `${_bEntPre}${nomeRes}</span>` : '')
     : (nomeRes
-        ? `${_bEntPre}Em rota${isMasterUser ? ' · '+nomeRes : ''}</span>`
+        ? (_ehNaFila(membros[0]) ? `<span class="badge" style="font-size:9px;padding:2px 6px;background:#2a2a1a;color:#f0c14a;border:1px solid #5a4a2a">📋 Na fila${isMasterUser ? ' · '+nomeRes : ''}</span>` : `${_bEntPre}Em rota${isMasterUser ? ' · '+nomeRes : ''}</span>`)
         : `${_bEspPre} Espera</span>`);
   const badgeStatus = todosConfirmados
     ? '<span class="badge codigo" style="font-size:9px;padding:2px 6px"><i class=uii-ssimple-check></i> Concluído</span>'
@@ -21453,6 +21541,7 @@ body.busca-num-ativa #viewTurnos,body.busca-num-ativa #gridStats,body.busca-num-
     if(String(p.status||'').toLowerCase() === 'cancelado') return ['Cancelado','#ff6b6b'];
     let fin = false; try{ fin = isPedidoFinalizado(p); }catch(e){}
     if(fin) return ['Entregue','#3dcc8a'];
+    if(_ehNaFila(p)) return ['Na fila','#f0c14a'];
     if(p.entregador_nome) return ['Em rota','#6ab7ff'];
     return ['Pendente','#f0c14a'];
   }
