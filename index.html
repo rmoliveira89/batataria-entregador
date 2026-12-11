@@ -8469,10 +8469,11 @@ async function carregarPedidosVisiveis(){
       }catch(e2){ console.warn('carregarPedidosVisiveis por nome', e2); }
     }catch(e){ console.warn('carregarPedidosVisiveis', e); }
   }
-  // Fallback legado: se ainda houver IDs no localStorage e nada no banco, usa local
-  if(!ids.length){
+  // Fallback offline: só usa localStorage se NÃO houve consulta ao banco (sem client / offline).
+  // Se o banco respondeu vazio, NÃO restaurar do local — senão pedido excluído da fila volta.
+  if(!client){
     try{ ids = ids.concat(JSON.parse(localStorage.getItem(getKeyPedidos(hoje))||'[]')); }catch(e){}
-    if(hora>=7){
+    if(agoraMinCV>=liberaMinCV){
       try{ ids = ids.concat(JSON.parse(localStorage.getItem(getKeyPedidos(amanha))||'[]')); }catch(e){}
     }
   }
@@ -9541,25 +9542,20 @@ async function criarReserva(pedido){
       if(atual && ehMesmoEntregador(atual.entregador_nome)) return true;
       return false;
     }
-    // UPDATE: nome do entregador + horário em que entrou na lista dele (base das ROTAS)
+    // UPDATE: só reserva o nome. entregador_added_at só no "Iniciar a rota"
+    // (pedidos na FILA ainda não contam como Em rota / partida)
     try{
-      const ts = new Date().toISOString();
       const {error: errUp} = await client.from('pedidos_entrega_dia').update({
-        entregador_nome: nome,
-        entregador_added_at: ts,
-        entregador_nome_added: nome
+        entregador_nome: nome
       }).eq('id', pedido.id);
       if(errUp){
-        // fallback sem colunas novas
-        await client.from('pedidos_entrega_dia').update({entregador_nome: nome}).eq('id', pedido.id);
+        console.warn('criarReserva - falha ao atualizar entregador_nome:', errUp.message||errUp);
       }
       try{
-        if(pedido){ pedido.entregador_added_at = ts; pedido.entregador_nome_added = nome; }
-        mapaReservasAt[String(pedido.id)] = ts;
+        if(pedido){ pedido.entregador_nome = nome; }
       }catch(e){}
     }catch(e){
       console.warn('criarReserva - falha ao atualizar entregador_nome em pedidos_entrega_dia:', e);
-      try{ await registrarEntregadorAddedAt(pedido.id, nome); }catch(e2){}
     }
     // Se for dinheiro e recebido vazio, garante 'nao' (controle de caixa)
     try{
@@ -9896,7 +9892,13 @@ function _filaIds(){
 function _filaSalvar(){ try{ localStorage.setItem(_filaKey(), JSON.stringify(_filaIds())); }catch(e){} _filaAtualizarBtn(); }
 function _filaTem(id){ try{ if(!usuarioLogado || usuarioLogado.isMaster) return false; if(_filaIds().includes(String(id))) return true; const p = _filaPedido(id); return !!(p && (p.na_fila === true || p.na_fila === 'true') && !_ehStatusFinalizado(p.status)); }catch(e){ return false; } }
 function _filaAdd(id){ const f = _filaIds(); _filaAddTs[String(id)] = Date.now(); const p = _filaPedido(id); if(p) p.na_fila = true; if(!f.includes(String(id))){ f.push(String(id)); _filaSalvar(); } try{ _naFilaGravar([id], true); }catch(e){} }
-function _filaRemover(id){ _filaRota = _filaIds().filter(x => x !== String(id)); _filaSalvar(); try{ _naFilaGravar([id], false); }catch(e){} }
+function _filaRemover(id){
+  _filaRota = _filaIds().filter(x => x !== String(id));
+  try{ delete _filaAddTs[String(id)]; }catch(e){}
+  try{ const p = _filaPedido(id); if(p) p.na_fila = false; }catch(e){}
+  _filaSalvar();
+  try{ _naFilaGravar([id], false); }catch(e){}
+}
 function _filaAtualizarBtn(){
   const b = document.getElementById('btnFilaRota'); if(!b) return;
   const n = (usuarioLogado && !usuarioLogado.isMaster) ? _filaIds().length : 0;
@@ -10026,9 +10028,33 @@ async function filaExcluirPedido(id){
   try{
     const ok = await removerReserva(id);
     if(!ok){ try{ mostrarAlerta('Não foi possível devolver o pedido. Verifique a conexão e tente de novo.', {tipo:'erro'}); }catch(e){} return; }
+    // Limpa TODO o estado local para o carregar() não trazer o pedido de volta
     pedidosVisiveisIds = pedidosVisiveisIds.filter(x => String(x) !== String(id));
-    const p = _filaPedido(id); if(p){ p.entregador_nome = null; p.entregador_added_at = null; }
+    const p = _filaPedido(id);
+    if(p){
+      p.entregador_nome = null;
+      p.entregador_added_at = null;
+      p.entregador_nome_added = null;
+      p.na_fila = false;
+    }
     try{ delete mapaReservas[id]; }catch(e){}
+    try{ delete mapaReservas[String(id)]; }catch(e){}
+    try{ delete mapaReservasAt[String(id)]; }catch(e){}
+    try{ limparRotaAvulsa(id); }catch(e){}
+    try{ if(typeof limparEntregadorAddedAt === 'function') await limparEntregadorAddedAt(id); }catch(e){}
+    // Espelho offline (meus_pedidos / ordem_rota): se ficar, o próximo carregar() restaura o pedido
+    try{
+      if(usuarioLogado){
+        const datas = [getHojeSP(), getAmanhaSP()];
+        if(p && p.data) datas.push(String(p.data));
+        [...new Set(datas.filter(Boolean))].forEach(d=>{
+          const k = 'meus_pedidos_'+usuarioLogado.lower+'_'+d;
+          const ko = 'ordem_rota_'+usuarioLogado.lower+'_'+d;
+          try{ let lista=JSON.parse(localStorage.getItem(k)||'[]'); lista=lista.filter(x=>String(x)!==String(id)); localStorage.setItem(k, JSON.stringify(lista)); }catch(e){}
+          try{ let ordem=JSON.parse(localStorage.getItem(ko)||'[]'); ordem=ordem.filter(x=>String(x)!==String(id)); localStorage.setItem(ko, JSON.stringify(ordem)); }catch(e){}
+        });
+      }
+    }catch(e){}
     _filaRemover(id);
     try{ render(); }catch(e){}
     abrirModalFilaRota();          // redesenha a lista
@@ -10758,14 +10784,39 @@ async function excluirPedidoSemConfirm(id){
       try{ await client.from('reservas_entregadores').delete().eq('pedido_id', id); }catch(e){}
       try{ await client.from('reservas_entregadores').delete().eq('pedido_id', id).ilike('entregador_nome', nomeEntregadorAtual()); }catch(e){}
       try{
-        await client.from('pedidos_entrega_dia').update({ entregador_nome: null }).eq('id', id);
-      }catch(e){}
+        await client.from('pedidos_entrega_dia').update({
+          entregador_nome: null,
+          entregador_added_at: null,
+          entregador_nome_added: null,
+          na_fila: false
+        }).eq('id', id);
+      }catch(e){
+        try{ await client.from('pedidos_entrega_dia').update({ entregador_nome: null }).eq('id', id); }catch(e2){}
+      }
     }
     const idx = todosPedidos.findIndex(x=>x.id===id);
-    if(idx>=0) todosPedidos[idx].entregador_nome = null;
+    if(idx>=0){
+      todosPedidos[idx].entregador_nome = null;
+      todosPedidos[idx].entregador_added_at = null;
+      todosPedidos[idx].entregador_nome_added = null;
+      todosPedidos[idx].na_fila = false;
+    }
+    try{ delete mapaReservas[id]; delete mapaReservas[String(id)]; }catch(e){}
+    try{ delete mapaReservasAt[String(id)]; }catch(e){}
+    try{ limparRotaAvulsa(id); }catch(e){}
+    try{ _filaRemover(id); }catch(e){}
+    try{ pedidosVisiveisIds = (pedidosVisiveisIds||[]).filter(x => String(x) !== String(id)); }catch(e){}
     try{
-      if(typeof mapaReservas !== 'undefined' && mapaReservas){
-        delete mapaReservas[id];
+      if(usuarioLogado){
+        const p = todosPedidos[idx>=0?idx:-1];
+        const datas = [getHojeSP(), getAmanhaSP()];
+        if(p && p.data) datas.push(String(p.data));
+        [...new Set(datas.filter(Boolean))].forEach(d=>{
+          const k = 'meus_pedidos_'+usuarioLogado.lower+'_'+d;
+          const ko = 'ordem_rota_'+usuarioLogado.lower+'_'+d;
+          try{ let lista=JSON.parse(localStorage.getItem(k)||'[]'); lista=lista.filter(x=>String(x)!==String(id)); localStorage.setItem(k, JSON.stringify(lista)); }catch(e){}
+          try{ let ordem=JSON.parse(localStorage.getItem(ko)||'[]'); ordem=ordem.filter(x=>String(x)!==String(id)); localStorage.setItem(ko, JSON.stringify(ordem)); }catch(e){}
+        });
       }
     }catch(e){}
   }catch(e){
@@ -10801,7 +10852,9 @@ async function excluirPedido(id){
       // então o pedido continuava aparecendo no entregador.
       const {error: errUpd} = await client.from('pedidos_entrega_dia').update({
         entregador_nome: null,
-        // mantém status pendente para garantir que apareça em espera
+        entregador_added_at: null,
+        entregador_nome_added: null,
+        na_fila: false
         // não mexe em status se já estiver codigo_informado (finalizado)
       }).eq('id', id).neq('status','codigo_informado');
       if(errUpd){ console.warn('excluirPedido - erro ao limpar entregador_nome:', errUpd.message); }
@@ -10810,6 +10863,10 @@ async function excluirPedido(id){
     // 3) Limpa cache local imediatamente
     delete mapaReservas[id];
     pedidosVisiveisIds = pedidosVisiveisIds.filter(x=>x!==id);
+    try{ _filaRemover(id); }catch(e){}
+    try{ delete mapaReservasAt[String(id)]; }catch(e){}
+    try{ limparRotaAvulsa(id); }catch(e){}
+    try{ if(typeof limparEntregadorAddedAt === 'function') await limparEntregadorAddedAt(id); }catch(e){}
     const datas = [getHojeSP(), getAmanhaSP()];
     if(usuarioLogado){
       datas.forEach(d=>{
