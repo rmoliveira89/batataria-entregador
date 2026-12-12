@@ -1325,7 +1325,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 101226.221752</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 111226.210145</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -12101,9 +12101,18 @@ function _htmlMasterEntColuna(nome, lista){
       htmlCards += finRow;
     }
     const meta = (pend ? pend + ' a entregar' : 'ok') + ' · ' + its.length + ' entrega(s)';
+    // Horário de partida (clique em "Iniciar a rota") exibido na frente do nome do entregador
+    let horaPartidaHtml = '';
+    try{
+      let rAb = rotasCol.filter(r=>r && r.baseMs && r.aberta !== false);
+      if(!rAb.length) rAb = rotasCol.filter(r=>r && r.baseMs);
+      const hs = [];
+      rAb.forEach(r=>{ const h = _fmtHoraRota(r.baseMs); if(h && h !== '--:--' && hs.indexOf(h) < 0) hs.push(h); });
+      if(hs.length) horaPartidaHtml = ' <span class="rota-hora-partida" title="Horário em que iniciou a rota" style="color:#f0c14a;font-weight:900;margin-left:4px">· 🕒 ' + hs.join(' · ') + '</span>';
+    }catch(e){ horaPartidaHtml = ''; }
     // Título do quadro = NOME DO ENTREGADOR (substitui "ROTA - horário")
     gridBody = `<div class="rota-grupo master-ent-rota">
-      <div class="rota-header"><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIxOCIgY3k9IjQ2IiByPSI3IiBzdHJva2U9IiNGQkJGMjQiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIvPgogICAgPGNpcmNsZSBjeD0iNDYiIGN5PSI0NiIgcj0iNyIgc3Ryb2tlPSIjRkJCRjI0IiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCA0NiBIMjggTDM0IDMwIEg0NiIgc3Ryb2tlPSIjRThGMEZFIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPHBhdGggZD0iTTM0IDMwIEg0NiBMNTAgMzgiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAzMCBWMjQgQTMgMyAwIDAgMSAzMSAyMSBIMzUiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwvc3ZnPg==" alt="" class="ui-ico ui-ico-moto" style="width:12px;height:12px;vertical-align:-2px;object-fit:contain;"/> ${nomeEsc}</span><span class="rota-meta">${meta}</span></div>
+      <div class="rota-header"><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgICA8Y2lyY2xlIGN4PSIxOCIgY3k9IjQ2IiByPSI3IiBzdHJva2U9IiNGQkJGMjQiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIvPgogICAgPGNpcmNsZSBjeD0iNDYiIGN5PSI0NiIgcj0iNyIgc3Ryb2tlPSIjRkJCRjI0IiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0xOCA0NiBIMjggTDM0IDMwIEg0NiIgc3Ryb2tlPSIjRThGMEZFIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPHBhdGggZD0iTTM0IDMwIEg0NiBMNTAgMzgiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0yOCAzMCBWMjQgQTMgMyAwIDAgMSAzMSAyMSBIMzUiIHN0cm9rZT0iI0U4RjBGRSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwvc3ZnPg==" alt="" class="ui-ico ui-ico-moto" style="width:12px;height:12px;vertical-align:-2px;object-fit:contain;"/> ${nomeEsc}${horaPartidaHtml}</span><span class="rota-meta">${meta}</span></div>
       <div class="pedidos-grid master-rota-grid3">${htmlCards}</div>
     </div>`;
   }
