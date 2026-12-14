@@ -214,6 +214,7 @@ body.ifood-modal-open{
 .rota-ctrl{display:flex;gap:4px;flex-wrap:wrap}
 .grid.master3{grid-template-columns:repeat(3,1fr)}
 .grid.master4{grid-template-columns:repeat(4,1fr)}
+.grid.master5{grid-template-columns:repeat(5,1fr)}
 .master-ent-header{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 6px;padding:12px 14px;border-radius:12px;cursor:pointer;border:1px solid #2c3340;background:#161a22}
 .master-ent-header.espera{background:#1c1c12;border-color:#5a4a2a}
 .master-ent-header.com-pedidos{background:#1a1e2a;border-color:#2a3a5a}
@@ -1325,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 111226.210145</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 131226.234709</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2364,7 +2365,8 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 <div class="stat"><b id="stPendente">0</b><span>Pendentes</span></div>
 <div class="stat"><b id="stCodigo">0</b><span>Confirmados</span></div>
 <div class="stat" id="statEspera" style="display:none"><b id="stEspera">0</b><span>Em espera</span></div>
-<div class="stat" id="statTotal" style="display:none"><b id="stTotal">0</b><span>Entregas</span></div>
+<div class="stat" id="statTotal" style="display:none"><b id="stTotal">0</b><span id="stTotalRot">Entregas</span><div id="stTotalEnt" style="display:none;margin-top:3px;font-size:10px;line-height:1.3;color:#6f7a90;font-weight:600;text-align:center"></div></div>
+<div class="stat" id="statBruto" style="display:none"><b id="stBruto" style="font-size:clamp(13px,2.4vw,20px)">—</b><span>Faturamento bruto</span></div>
 </div>
 <!-- Visão Master: Em espera + abas por entregador -->
 <div id="viewMasterEntregadores" style="display:none;margin:0 0 8px"></div>
@@ -2398,6 +2400,7 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 </div>
 </div>
 <div id="viewTurnos">
+<div id="quadroEntregasDia" style="display:none;margin:8px 12px 4px;background:#161a22;border:1px solid #2c3340;border-radius:12px;padding:10px;text-align:center"><b id="qedTotal" style="display:block;font-size:20px;color:#f0c14a">0</b><span id="qedRotulo" style="font-size:11px;color:#8b93a7">Entregas do dia</span><div id="qedTurnos" style="display:none;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px;padding-top:5px;border-top:1px solid #232a38;font-size:10px;color:#6f7a90;font-weight:600"></div></div>
 <div class="turno-header almoco" onclick="toggleTurno('almoco')">
 <div style="display:flex;align-items:center;gap:8px;"><h2><i class=uii-sun></i> ALMOÇO</h2><span id="countAlmoco" class="count">0</span></div>
 <span id="iconAlmoco"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI5M2E3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3Ljk0IDE3Ljk0QTEwLjA3IDEwLjA3IDAgMCAxIDEyIDIwYy03IDAtMTEtOC0xMS04YTE4LjQ1IDE4LjQ1IDAgMCAxIDUuMDYtNS45NE05LjkgNC4yNEE5LjEyIDkuMTIgMCAwIDEgMTIgNGM3IDAgMTEgOCAxMSA4YTE4LjUgMTguNSAwIDAgMS0yLjE2IDMuMTltLTYuNzItMS4wN2EzIDMgMCAxIDEtNC4yNC00LjI0Ii8+PGxpbmUgeDE9IjEiIHkxPSIxIiB4Mj0iMjMiIHkyPSIyMyIvPjwvc3ZnPg==" alt="" class="ui-ico ui-ico-eyeoff" style="width:13px;height:13px;vertical-align:-2px;object-fit:contain;"/> Mostrar</span>
@@ -14294,6 +14297,126 @@ function _atualizarBarraFiltroTurno(){
   if(vt) vt.classList.toggle('cor-turno', naAba);
 }
 
+/** Admin (Em rota): detalhe discreto dentro do quadro "Entregas" — total por turno (hoje) e por entregador (turno em destaque). */
+const _brutoDia = { c:{}, busy:false };   // id_unico -> {v (soma dos itens ou null), ts}
+function _brutoDiaTotal(lista){
+  let tot = 0, falta = 0;
+  lista.forEach(p=>{
+    const e = p.id_unico ? _brutoDia.c[p.id_unico] : null;
+    if(!e){ if(p.id_unico) falta++; tot += (Number(p.valor)||0); return; }
+    tot += (e.v == null) ? (Number(p.valor)||0) : e.v;   // sem itens: usa o valor do pedido
+  });
+  return { tot, falta };
+}
+function _brutoDiaPintar(lista){
+  const el = document.getElementById('stBruto'); if(!el) return;
+  const r = _brutoDiaTotal(lista);
+  el.textContent = r.falta ? '…' : _pcMoeda(r.tot);
+}
+async function _brutoDiaBuscar(lista){
+  if(_brutoDia.busy) return;
+  const agora = Date.now();
+  const ids = Array.from(new Set(lista.map(p=>p.id_unico).filter(k=>k && (!_brutoDia.c[k] || agora - _brutoDia.c[k].ts > 180000))));
+  if(!ids.length) return;
+  const client = getSb(); if(!client || !navigator.onLine) return;
+  _brutoDia.busy = true;
+  try{
+    const lotes = []; for(let i=0;i<ids.length;i+=80) lotes.push(ids.slice(i,i+80));
+    const lidos = await Promise.all(lotes.map(l => _cliLerTudo(()=> client.from('pedidos_entrega_itens')
+      .select('pedido_id_unico,valor_total').in('pedido_id_unico', l)
+      .order('pedido_id_unico',{ascending:true}).order('item_seq',{ascending:true}))));
+    const soma = {};
+    lidos.forEach(rows=>rows.forEach(r=>{ soma[r.pedido_id_unico] = (soma[r.pedido_id_unico]||0) + (Number(r.valor_total)||0); }));
+    ids.forEach(k=>{ _brutoDia.c[k] = { v:(k in soma) ? soma[k] : null, ts:Date.now() }; });
+  }catch(e){ console.warn('faturamento bruto', e); ids.forEach(k=>{ if(!_brutoDia.c[k]) _brutoDia.c[k] = { v:null, ts:Date.now() }; }); }
+  finally{ _brutoDia.busy = false; }
+  _brutoDiaPintar(lista);
+}
+
+/** Admin (Em rota): Entregas = total do dia (com Almoço/Jantar na própria legenda), 5º quadro de faturamento bruto e quadro compacto por entregador. */
+function atualizarDetalheEntregasAdmin(isMaster, listaTurnoAtual){
+  try{
+    const box = document.getElementById('quadroEntregasAdmin');
+    const grid = document.getElementById('gridStats');
+    const stBr = document.getElementById('statBruto');
+    const rot = document.getElementById('stTotalRot');
+    const naRota = !!(isMaster && typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'rota');
+    if(!naRota){
+      if(box){ box.style.display='none'; box.innerHTML=''; }
+      if(stBr) stBr.style.display='none';
+      if(rot) rot.textContent='Entregas';
+      const _e = document.getElementById('stTotalEnt'); if(_e){ _e.style.display='none'; _e.innerHTML=''; }
+      if(grid) grid.classList.remove('master5');
+      return;
+    }
+    const hoje = getHojeSP();
+    const doDia = (todosPedidos||[]).filter(p => (p.data||'') === hoje);
+    const nAlm = doDia.filter(p=>getTurno(p)==='almoco').length;
+    const nJan = doDia.filter(p=>getTurno(p)==='jantar').length;
+    const tot = document.getElementById('stTotal'); if(tot) tot.textContent = doDia.length;
+    if(rot){
+      let t = 'Entregas';
+      if(nAlm > 0 || nJan > 0){
+        t += ' <span style="font-size:10px;color:#6f7a90;white-space:nowrap">·'
+          + (nAlm>0 ? ' <i class=uii-sun></i> '+nAlm : '')
+          + (nJan>0 ? ' <i class=uii-moon></i> '+nJan : '') + '</span>';
+      }
+      rot.innerHTML = t;
+    }
+    if(grid) grid.classList.add('master5');
+    if(stBr){ stBr.style.display = 'block'; _brutoDiaPintar(doDia); _brutoDiaBuscar(doDia); }
+    const ent = document.getElementById('stTotalEnt');
+    if(ent){
+      const por = {};   // nome -> {a: almoço, j: jantar}
+      doDia.forEach(p=>{
+        const n = getNomeReserva(p);
+        const k = n ? String(n).trim() : '';
+        const o = por[k] = por[k] || { a:0, j:0 };
+        if(getTurno(p)==='almoco') o.a++; else o.j++;
+      });
+      const nomes = Object.keys(por).sort((x,y)=>{
+        if(!x) return 1; if(!y) return -1;               // "Espera" por último
+        return (por[y].a+por[y].j)-(por[x].a+por[x].j) || x.localeCompare(y,'pt-BR');
+      });
+      const temA = nomes.some(k=>por[k].a>0), temJ = nomes.some(k=>por[k].j>0);   // almoço sempre antes do jantar
+      const num = v => `<b style="display:inline;font-size:inherit;font-weight:700;color:#8b93a7">${v}</b>`;
+      let cel = '';
+      nomes.forEach(k=>{
+        const o = por[k];
+        cel += `<span style="text-align:left;white-space:nowrap">${k ? _pcEsc(k.split(/\s+/)[0]) : 'Espera'}</span>`;
+        if(temA) cel += `<span style="text-align:right;white-space:nowrap">${o.a>0 ? '<i class=uii-sun></i> '+num(o.a) : ''}</span>`;
+        if(temJ) cel += `<span style="text-align:right;white-space:nowrap">${o.j>0 ? '<i class=uii-moon></i> '+num(o.j) : ''}</span>`;
+      });
+      const cols = 'auto' + (temA?' auto':'') + (temJ?' auto':'');
+      const linhas = nomes.length ? [`<div style="display:inline-grid;grid-template-columns:${cols};gap:0 10px;align-items:baseline">${cel}</div>`] : [];
+      ent.innerHTML = linhas.join('');
+      ent.style.display = linhas.length ? 'block' : 'none';
+    }
+  }catch(e){ console.warn('detalhe entregas admin', e); }
+}
+
+/** Entregador (Em rota): quadro com o total de entregas do dia e, discreto, por turno (turno com 0 não aparece). */
+function atualizarQuadroEntregasDia(isMaster, listaDia){
+  try{
+    const box = document.getElementById('quadroEntregasDia'); if(!box) return;
+    const naRota = !!(!isMaster && usuarioLogado && typeof abaEntregadorAtual !== 'undefined' && abaEntregadorAtual === 'rota');
+    if(!naRota){ box.style.display='none'; return; }
+    const lista = listaDia || [];
+    const nAlm = lista.filter(p=>getTurno(p)==='almoco').length;
+    const nJan = lista.filter(p=>getTurno(p)==='jantar').length;
+    document.getElementById('qedTotal').textContent = lista.length;
+    const dataAlvo = (typeof getDataFiltroEntregador === 'function') ? getDataFiltroEntregador() : getHojeSP();
+    document.getElementById('qedRotulo').textContent = (dataAlvo === getHojeSP()) ? 'Entregas do dia' : ('Entregas de ' + formatarDataBR(dataAlvo));
+    const t = document.getElementById('qedTurnos');
+    let h = '';
+    if(nAlm > 0) h += `<span><i class=uii-sun></i> Almoço <b style="color:#8b93a7">${nAlm}</b></span>`;
+    if(nJan > 0) h += `<span><i class=uii-moon></i> Jantar <b style="color:#8b93a7">${nJan}</b></span>`;
+    t.innerHTML = h;
+    t.style.display = h ? 'flex' : 'none';
+    box.style.display = 'block';
+  }catch(e){ console.warn('quadro entregas dia', e); }
+}
+
 function render(){
   try{ _atualizarBarraFiltroTurno(); }catch(e){}
   try{ _filtrarRetiradas(); }catch(e){}
@@ -14365,6 +14488,8 @@ function render(){
    document.getElementById('stCodigo').textContent=0;
    if(statEspera){ document.getElementById('stEspera').textContent='0'; }
    const _stT = document.getElementById('stTotal'); if(_stT) _stT.textContent='0';
+   atualizarDetalheEntregasAdmin(isMaster, filtrados);
+   atualizarQuadroEntregasDia(isMaster, base);
    try{ atualizarAlertaAltaDemanda(); }catch(e){}
    if(!isMaster){
      // Entregador sem nada para mostrar: esconde os cabeçalhos de turno
@@ -14405,6 +14530,8 @@ function render(){
    document.getElementById('stTotal').textContent = filtrados.length;
    statTotal.style.display = isMaster ? 'block' : 'none';
  }
+ atualizarDetalheEntregasAdmin(isMaster, filtrados);
+ atualizarQuadroEntregasDia(isMaster, base);
  try{ atualizarAlertaAltaDemanda(); }catch(e){}
  if(gridStats){
    if(isMaster){ gridStats.classList.add('master4'); gridStats.classList.remove('master3'); }
@@ -21026,8 +21153,30 @@ async function reativarCancelado(id){
   }
 
   /* ---------- 1. RESUMO GERAL ---------- */
-  function repResumo(c){
+  /* Valor bruto = soma do valor_total dos itens da comanda (pedidos_entrega_itens), sem descontos do pedido */
+  const _brutoCache = {};   // id_unico -> soma dos itens (null = pedido sem itens)
+  async function somarItensComanda(pedidos){
+    const client = getSb(); if(!client) throw new Error('Supabase não configurado');
+    const falta = Array.from(new Set(pedidos.map(p=>p.id_unico).filter(k=>k && !(k in _brutoCache))));
+    const lotes = [];
+    for(let i=0; i<falta.length; i+=80) lotes.push(falta.slice(i, i+80));
+    const lidos = await Promise.all(lotes.map(lote => _cliLerTudo(()=> client.from('pedidos_entrega_itens')
+      .select('pedido_id_unico,valor_total').in('pedido_id_unico', lote)
+      .order('pedido_id_unico',{ascending:true}).order('item_seq',{ascending:true}))));
+    const soma = {};
+    lidos.forEach(rows => rows.forEach(r=>{ soma[r.pedido_id_unico] = (soma[r.pedido_id_unico]||0) + (Number(r.valor_total)||0); }));
+    falta.forEach(k => { _brutoCache[k] = (k in soma) ? soma[k] : null; });
+    let total = 0, sem = 0;
+    pedidos.forEach(p=>{
+      const v = p.id_unico ? _brutoCache[p.id_unico] : null;
+      if(v == null){ sem++; total += valPed(p); } else total += v;   // sem itens: usa o valor do pedido
+    });
+    return { total, sem };
+  }
+  async function repResumo(c){
     const fin = c.fin, canc = c.rows.filter(isCanc);
+    let bruto = null;
+    try{ bruto = await somarItensComanda(fin); }catch(e){ console.warn('valor bruto (itens)', e); }
     const total = c.rows.length, aberto = total - fin.length - canc.length;
     const vend = fin.reduce((s,p)=>s+valPed(p),0), custo = fin.reduce((s,p)=>s+valEnt(p),0);
     const diasN = new Set(fin.map(p=>p.data)).size;
@@ -21041,6 +21190,7 @@ async function reativarCancelado(id){
       { t:'Cancelados', v:canc.length, s:_relPct(canc.length,total)+' do total', cor:'#ff6b6b' },
       { t:'Em aberto', v:aberto },
       { t:'Valor vendido', v:moeda(vend), s:'soma do valor dos finalizados' },
+      { t:'Valor bruto', v: bruto ? moeda(bruto.total) : '—', s: bruto ? ('soma dos itens da comanda, sem descontos' + (bruto.sem ? ' · '+bruto.sem+' pedido(s) sem itens (usado o valor do pedido)' : '')) : 'itens da comanda indisponíveis', cor:'#6ab7ff' },
       { t:'Ticket médio', v:moeda(fin.length ? vend/fin.length : 0) },
       { t:'Custo de entrega', v:moeda(custo), s:_relPct(custo,vend)+' do vendido' },
       { t:'Média por dia', v:num(diasN ? fin.length/diasN : 0, 1), s:'em '+diasN+' dia(s) com entrega' }
@@ -21528,7 +21678,7 @@ async function reativarCancelado(id){
   window.raEnt = v => { RA.ent = v || ''; RA.pag = 1; render(); };
   window.raSemana = d => { RA.semSeg = _relAdd(RA.semSeg || _relIniSemana(hojeISO()), d*7); render(); };
   window.raPag = d => { RA.pag = Math.max(1, RA.pag + d); render(); };
-  window.raAtualizar = () => { RA.forcar = true; RA.rowsKey = ''; render(); };
+  window.raAtualizar = () => { RA.forcar = true; RA.rowsKey = ''; Object.keys(_brutoCache).forEach(k=>delete _brutoCache[k]); render(); };
 
   /* ---------- integração com a barra de abas (só admin) ---------- */
   const origSet = window.setAbaEntregador;
