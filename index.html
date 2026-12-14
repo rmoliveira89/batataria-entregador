@@ -1326,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 131226.234709</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 141226.115834</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -4094,6 +4094,68 @@ function enderecoRemFaixa(id, i){
   enderecoMarcar(id);
 }
 
+// ---- origem do valor da rua: 1º entregador que salvou valor naquela rua (varredura em pedidos_entrega_dia) ----
+let _endOrigemMapa = {}, _endOrigemCarregado = false, _endOrigemBusy = false;
+function _endDataBR(d){
+  const m = String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? (m[3]+'/'+m[2]+'/'+m[1]) : '';
+}
+function _endOrigemTexto(r){
+  if(!_endOrigemCarregado) return '';
+  let o = _endOrigemMapa[r.chave];
+  if(!o && typeof _buscarEntradaRuaMapa === 'function') o = _buscarEntradaRuaMapa(_endOrigemMapa, r.chave, false);
+  if(!o) return '';
+  const dt = _endDataBR(o.data);
+  if(!dt && !o.nome) return '';
+  return '1º valor: ' + dt + (o.nome ? ' · ' + o.nome : '');
+}
+function _endPintarOrigens(){
+  document.querySelectorAll('[id^="endOrig_"]').forEach(el=>{
+    const id = el.id.slice(9);
+    const r = _endTodos.find(x=>x.id===id);
+    el.textContent = r ? _endOrigemTexto(r) : '';
+  });
+}
+async function _endCarregarOrigens(forcar){
+  if(_endOrigemBusy || (_endOrigemCarregado && !forcar)) return;
+  const client = getSb(); if(!client) return;
+  _endOrigemBusy = true;
+  try{
+    let rows;
+    try{
+      rows = await _cliLerTudo(()=> client.from('pedidos_entrega_dia')
+        .select('id,cliente_endereco,entregador_nome,data,created_at,grupo_entrega')
+        .not('valor_entrega','is',null).order('data',{ascending:true}).order('created_at',{ascending:true}).order('id',{ascending:true}));
+    }catch(e1){
+      rows = await _cliLerTudo(()=> client.from('pedidos_entrega_dia')
+        .select('id,cliente_endereco,entregador_nome,data,created_at')
+        .not('valor_entrega','is',null).order('data',{ascending:true}).order('created_at',{ascending:true}).order('id',{ascending:true}));
+    }
+    rows = rows.filter(r=>!r.grupo_entrega);   // valor de grupo é valor de rota, não da rua
+    // nomes que não estão no pedido: busca na reserva do entregador
+    const semNome = rows.filter(r=>!r.entregador_nome && !(typeof mapaReservas!=='undefined' && mapaReservas[r.id])).map(r=>r.id);
+    const resNome = {};
+    for(let i=0; i<semNome.length; i+=150){
+      try{
+        const {data} = await client.from('reservas_entregadores').select('pedido_id,entregador_nome').in('pedido_id', semNome.slice(i,i+150));
+        (data||[]).forEach(x=>{ if(x.pedido_id && x.entregador_nome) resNome[x.pedido_id] = x.entregador_nome; });
+      }catch(e){}
+    }
+    const mapa = {};
+    let idx = 0;
+    rows.forEach(r=>{   // já em ordem cronológica: vale o 1º registro de cada rua (preferindo um que tenha nome)
+      const k = _chaveRuaCusto(r.cliente_endereco); if(!k) return;
+      const nome = String(r.entregador_nome || (typeof mapaReservas!=='undefined' && mapaReservas[r.id]) || resNome[r.id] || '').trim();
+      const at = mapa[k];
+      if(!at) mapa[k] = { v: idx++, nome, data: r.data || '' };
+      else if(!at.nome && nome && (at.data||'') === (r.data||'')) at.nome = nome;   // mesmo dia, mas só este tem nome
+    });
+    _endOrigemMapa = mapa; _endOrigemCarregado = true;
+    _endPintarOrigens();
+  }catch(e){ console.warn('origem dos valores das ruas', e); }
+  finally{ _endOrigemBusy = false; }
+}
+
 // ---- carga / lista ----
 async function carregarEnderecosConfig(forcar){
   if(!usuarioLogado?.isMaster) return;
@@ -4119,6 +4181,7 @@ async function carregarEnderecosConfig(forcar){
     _endCarregado = true;
     _endPreencherNovoValorSelect();
     enderecosAplicarFiltro(true);
+    _endCarregarOrigens(forcar);
   }catch(e){
     console.warn('carregarEnderecosConfig', e);
     if(st){ st.textContent='Erro ao carregar: ' + (e && e.message ? e.message : e); st.style.color='#ff6b6b'; }
@@ -4170,6 +4233,7 @@ function enderecosRender(){
           + '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px">'
           + '<div style="min-width:0;flex:1">'
           + '<input id="endNome_'+id+'" type="text" value="'+_endEsc(r.rua)+'" oninput="enderecoMarcar(\''+id+'\')" title="Nome da rua (editável)" style="width:100%;padding:6px 8px;font-weight:700;font-size:13px"/>'
+          + '<div id="endOrig_'+id+'" style="font-size:10px;color:#6f7a90;margin-top:2px;min-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+_endEsc(_endOrigemTexto(r))+'</div>'
           + '<div id="endSt_'+id+'" style="font-size:10px;color:'+(dup?'#f0c14a':'#5a657a')+';min-height:12px;margin-top:2px">'+(dup?'⚠ duplicada — vale o maior valor; exclua a repetida':'')+'</div>'
           + '</div>'
           + '<span style="font-size:12px;color:#8b93a7" title="Valor base — só valores de Custo de Entregas">R$</span>'
