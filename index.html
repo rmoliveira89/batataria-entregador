@@ -1326,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 141226.115834</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 171226.234845</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -2474,6 +2474,19 @@ Remove a finalização e a reserva. O pedido volta para <b style="color:#f0c14a"
 </div>
 
 
+
+<!-- MODAL BLOQUEIO: pedidos ainda ativos (em rota) impedem o envio do custo -->
+<div id="modalCustoPedidosAtivos" class="overlay" style="display:none;z-index:295">
+<div class="card" style="width:100%;max-width:420px">
+<h3 style="margin:0 0 12px;color:#ff6b6b"><i class=uii-ban></i> Envio bloqueado</h3>
+<div style="background:#2a1a1a;border:1px solid #5a2a2a;border-radius:12px;padding:14px;margin-bottom:12px">
+<div style="font-size:14px;font-weight:800;color:#f0c14a;margin-bottom:8px" id="custoAtivosTitulo">Você ainda tem pedidos ativos</div>
+<div style="font-size:12px;color:#e6e8ef;line-height:1.45">Não é possível enviar o custo das entregas enquanto houver pedido <b>ainda ativo (em rota)</b>. Vá até a aba <b style="color:#6ab7ff">Em rota</b> e <b>finalize</b> os pedidos abaixo. Depois volte e envie o custo.</div>
+</div>
+<div id="custoAtivosLista" style="background:#0e1118;border:1px solid #2c3340;border-radius:12px;padding:10px;font-size:12px;color:#e6e8ef;max-height:34vh;overflow:auto;margin-bottom:14px"></div>
+<button class="btn primary" style="width:100%;padding:14px;font-weight:900" onclick="irParaEmRotaFinalizar()"><i class="uii-moto"></i> Ir para Em rota e finalizar</button>
+</div>
+</div>
 
 <!-- MODAL CONFIRMAR ENVIO DE CUSTOS -->
 <div id="modalConfirmarEnvioCusto" class="overlay" style="display:none;z-index:280">
@@ -7507,6 +7520,37 @@ function _rerenderCustoAposEnvio(){
   }catch(e){}
 }
 
+/** Pedidos do turno que ainda estão ATIVOS (em rota): não finalizados (status != codigo_informado) e não cancelados. */
+function _pedidosAtivosParaCusto(t){
+  return (_listaEnvioCusto(t)||[]).filter(p => p && String(p.status||'').trim().toLowerCase() !== 'codigo_informado' && !ehCancelado(p));
+}
+/** Entregador comum: se houver pedido ainda ativo no turno, abre o aviso que obriga a ir à aba Em rota. Retorna true se BLOQUEOU. */
+function _bloquearEnvioCustoPorAtivos(t){
+  if(!usuarioLogado || usuarioLogado.isMaster) return false;
+  const ativos = _pedidosAtivosParaCusto(t);
+  if(!ativos.length) return false;
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tit = document.getElementById('custoAtivosTitulo');
+  if(tit) tit.textContent = ativos.length === 1 ? 'Você ainda tem 1 pedido ativo' : ('Você ainda tem ' + ativos.length + ' pedidos ativos');
+  const box = document.getElementById('custoAtivosLista');
+  if(box){
+    box.innerHTML = ativos.map(p =>
+      '<div style="padding:6px 0;border-bottom:1px solid #232a38"><b style="color:#f0c14a">#' + esc(p.numero_pedido||'—') + '</b> · ' + esc(p.cliente_nome||'Cliente') +
+      '<div style="font-size:10px;color:#8b93a7;margin-top:2px">' + esc(p.cliente_endereco||'') + '</div></div>'
+    ).join('');
+  }
+  try{ fecharModalConfirmarEnvioCusto(); }catch(e){}
+  const m = document.getElementById('modalCustoPedidosAtivos');
+  if(m) m.style.display = 'flex';
+  return true;
+}
+function irParaEmRotaFinalizar(){
+  const m = document.getElementById('modalCustoPedidosAtivos');
+  if(m) m.style.display = 'none';
+  try{ setAbaEntregador('rota'); }catch(e){ console.warn('irParaEmRotaFinalizar', e); }
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
 /** Abre modal de confirmação para um turno (não envia ainda). */
 function enviarCalcEntregas(turno){
   if(!usuarioLogado) return;
@@ -7516,6 +7560,7 @@ function enviarCalcEntregas(turno){
     alert('Este turno já foi enviado e está bloqueado.');
     return;
   }
+  if(_bloquearEnvioCustoPorAtivos(t)) return;
   let lista = _listaEnvioCusto(t);
   if(!lista.length){
     alert('Nenhum pedido neste turno');
@@ -7664,6 +7709,7 @@ async function _executarEnvioCalcEntregasCore(){
     fecharModalConfirmarEnvioCusto();
     return;
   }
+  if(_bloquearEnvioCustoPorAtivos(t)) return;
   const stModal = document.getElementById('modalEnvioCustoStatus');
   const st = document.getElementById('custoEnvioStatus');
   const btnModal = document.getElementById('btnConfirmarEnvioCusto');
