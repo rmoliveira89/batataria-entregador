@@ -21191,13 +21191,13 @@ async function reativarCancelado(id){
     }catch(e){}
   }, 30000);
 
-  // Master: fallback a cada 5 min (Realtime já cobre mudanças; economiza Free plan)
+  // Master: atualiza pedidos/reservas a cada 60s (tempo quase real para chegada/finalização)
   setInterval(()=>{
     if(document.hidden) return;
     if(usuarioLogado && usuarioLogado.isMaster){
       try{ carregar(); }catch(e){ console.warn('auto-refresh master', e); }
     }
-  }, 5 * 60 * 1000);
+  }, 60000);
   // Aba Mapa aberta: se a lista de abertos mudou, redesenha os pins (fallback além do Realtime)
   setInterval(()=>{
     try{
