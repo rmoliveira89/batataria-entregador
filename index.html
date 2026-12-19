@@ -1326,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 171226.234845</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 191226.110506</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -7713,19 +7713,20 @@ async function _executarEnvioCalcEntregasCore(){
   const stModal = document.getElementById('modalEnvioCustoStatus');
   const st = document.getElementById('custoEnvioStatus');
   const btnModal = document.getElementById('btnConfirmarEnvioCusto');
+  /* O envio SEMPRE considera todos os pedidos do turno (igual ao resumo do modal); o campo de pesquisa não filtra o envio. */
   let lista = _listaEnvioCusto(t);
-  if(!usuarioLogado.isMaster) try{
-    const buscaEl = document.getElementById('buscaEntregador');
-    const termo = (buscaEl && buscaEl.value ? buscaEl.value : '').toLowerCase().trim();
-    if(termo){
-      lista = lista.filter(p=>{
-        const hay = `${p.numero_pedido||''} ${p.cliente_nome||''} ${p.cliente_endereco||''} ${p.localizador||''} ${p.codigo_cliente||''}`.toLowerCase();
-        return hay.includes(termo);
-      });
-    }
-  }catch(e){}
   const semValor = lista.filter(p => !_pedidoTemValorEntrega(p));
   if(semValor.length){
+    if(stModal){ stModal.textContent = 'Ainda há entregas sem valor neste turno'; stModal.style.color = '#ff6b6b'; }
+    return;
+  }
+  /* FOTO (snapshot) dos valores ANTES de qualquer gravação. Durante o envio, o realtime do Supabase recarrega
+     todosPedidos (troca os objetos por cópias novas do banco) e o rascunho é apagado a cada pedido gravado;
+     recalcular depois fazia os pedidos restantes virarem "sem valor" e ficarem fora do calc_entregas. */
+  const _valorPorId = {};
+  lista.forEach(p => { _valorPorId[p.id] = _valorCustoEfetivo(p); });
+  const _itensSnap = _itensCustoEntrega(lista).map(it => ({ valor: it.valor, grupo: it.grupo, qtdPedidos: it.pedidos.length }));
+  if(_itensSnap.some(it => it.valor == null || isNaN(Number(it.valor)))){
     if(stModal){ stModal.textContent = 'Ainda há entregas sem valor neste turno'; stModal.style.color = '#ff6b6b'; }
     return;
   }
@@ -7763,7 +7764,7 @@ async function _executarEnvioCalcEntregasCore(){
   try{
     // 1) Grava valor_entrega só dos pedidos deste turno
     for(const p of lista){
-      const custo = _valorCustoEfetivo(p);
+      const custo = _valorPorId[p.id];
       if(custo == null) continue;
       ruasEnvio.push({ end: p.cliente_endereco, valor: custo, grupo: p.grupo_entrega || null });
       const {error} = await client.from('pedidos_entrega_dia')
@@ -7791,7 +7792,7 @@ async function _executarEnvioCalcEntregasCore(){
 
     // 2) Agrega para calc_entregas (só este turno)
     const grupos = {};
-    for(const it of _itensCustoEntrega(lista)){
+    for(const it of _itensSnap){
       if(it.valor == null) continue;
       const custo = Number(it.valor);
       let idEntrega = _resolverIdEntregaPorValor(custo);
@@ -7810,6 +7811,11 @@ async function _executarEnvioCalcEntregasCore(){
       grupos[key].quant += 1;
     }
     const rows = Object.values(grupos);
+    /* Trava de segurança: o total gravado tem que bater com as entregas conferidas no início do envio */
+    const _qtdGravar = rows.reduce((a,r)=>a+Number(r.quant||0),0);
+    if(_qtdGravar !== _itensSnap.length){
+      throw new Error('Conferência falhou: '+_qtdGravar+' de '+_itensSnap.length+' entregas. Atualize a página e tente enviar de novo.');
+    }
     const payload = rows.map(r => ({
       id_entrega: r.id_entrega,
       quant: r.quant,
