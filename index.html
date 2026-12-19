@@ -1326,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 191226.114406</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 191226.155152</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -1625,14 +1625,16 @@ Pedidos <b>finalizados</b> em <b style="color:#ff6b6b">DINHEIRO</b> que ainda n�
 </div>
 <button class="btn primary" onclick="addCustoEntrega()" style="padding:12px 16px;font-weight:900"><i class=uii-plusg></i> Cadastrar</button>
 </div>
-<label id="custoEntEditaBox" style="display:flex;gap:10px;align-items:flex-start;background:#0e1118;border:1px solid #2c3340;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer">
-<input type="checkbox" id="chkCustoEntEdita" onchange="salvarCustoEntregadorEdita(this.checked)" style="width:20px;height:20px;flex:none;margin-top:1px"/>
-<span style="flex:1;min-width:0">
-<span style="display:block;font-size:13px;font-weight:800;color:#e6e8ef">Permitir que o entregador edite o valor da entrega</span>
-<span style="display:block;font-size:11px;color:#8b93a7;line-height:1.4;margin-top:3px">Marcado: qualquer entregador pode escolher o valor de cada entrega entre os valores cadastrados abaixo, inclusive em ruas com valor consolidado (o valor do cadastro vem pré-selecionado). Desmarcado: ruas com valor consolidado ficam travadas para o entregador.</span>
-<span id="custoEntEditaStatus" style="display:block;font-size:11px;color:#8b93a7;margin-top:4px;min-height:14px"></span>
-</span>
-</label>
+<div id="custoEntEditaBox" style="background:#0e1118;border:1px solid #2c3340;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;color:#e6e8ef;margin-bottom:8px">Quem pode editar o valor da entrega</div>
+<select id="selCustoEntEdita" onchange="onChangeModoCustoEntEdita()" style="width:100%">
+<option value="nenhum">Ninguém — ruas consolidadas ficam travadas</option>
+<option value="todos">Todos os entregadores</option>
+<option value="especificos">Somente entregadores selecionados</option>
+</select>
+<div id="custoEntEditaLista" style="display:none;margin-top:4px"></div>
+<span id="custoEntEditaStatus" style="display:block;font-size:11px;color:#8b93a7;margin-top:6px;min-height:14px"></span>
+</div>
 <div id="custoStatus" style="font-size:11px;color:#8b93a7;text-align:center;margin-bottom:8px;min-height:16px"></div>
 <div id="listaCustosEntrega"></div>
 </div>
@@ -5247,45 +5249,113 @@ let turnosRota = {jantar:true, almoco:true}; // turnos abertos na aba Em rota
 let filtroCustoEnt = 'hoje';
 let dataSelCustoEnt = null;
 let cacheOpcoesCusto = []; // valores de config_custo_entregas
-/* Configuração global (app_config.custo_entregador_edita): entregador pode trocar o valor mesmo em rua com valor consolidado */
+/* Configuração global (app_config.custo_entregador_edita): quem pode trocar o valor mesmo em rua com valor consolidado.
+   valor: '0' = ninguém (trava) | '1' = todos os entregadores | JSON {"ids":["..."]} = só os entregadores escolhidos.
+   O Master puro SEMPRE pode alterar os valores em aberto; entrando na conta de um entregador, vale a liberação daquele entregador. */
 const CUSTO_ENT_EDITA_CHAVE = 'custo_entregador_edita';
-let custoEntregadorEdita = (function(){ try{ return localStorage.getItem(CUSTO_ENT_EDITA_CHAVE) === '1'; }catch(e){ return false; } })();
-function _aplicarCustoEntEdita(v){
-  custoEntregadorEdita = !!v;
-  try{ localStorage.setItem(CUSTO_ENT_EDITA_CHAVE, custoEntregadorEdita ? '1' : '0'); }catch(e){}
-  const chk = document.getElementById('chkCustoEntEdita');
-  if(chk) chk.checked = custoEntregadorEdita;
+let custoEntEditaModo = 'nenhum';   // 'nenhum' | 'todos' | 'especificos'
+let custoEntEditaIds = [];          // ids (string) dos entregadores liberados no modo 'especificos'
+function _parseCustoEntEdita(valor){
+  const v = (valor == null) ? '' : String(valor).trim();
+  if(v === '1' || v.toLowerCase() === 'true') return { modo:'todos', ids:[] };
+  if(v.charAt(0) === '{'){
+    try{
+      const o = JSON.parse(v);
+      const ids = Array.isArray(o && o.ids) ? o.ids.map(x=>String(x)) : [];
+      return { modo:'especificos', ids: ids };
+    }catch(e){}
+  }
+  return { modo:'nenhum', ids:[] };
 }
-async function carregarCustoEntregadorEdita(){
+(function(){ try{ const o = _parseCustoEntEdita(localStorage.getItem(CUSTO_ENT_EDITA_CHAVE)); custoEntEditaModo = o.modo; custoEntEditaIds = o.ids; }catch(e){} })();
+/** true se o usuário logado pode escolher o valor mesmo quando a rua tem valor consolidado */
+function custoEntregadorPodeEditar(){
+  if(!usuarioLogado) return false;
+  if(usuarioLogado.isMaster && !usuarioLogado.viaMaster) return true;   // Admin puro: sempre livre
+  // Admin dentro da conta de um entregador (viaMaster) vale como esse entregador: respeita a liberação dele (permite testar)
+  if(custoEntEditaModo === 'todos') return true;
+  if(custoEntEditaModo === 'especificos') return custoEntEditaIds.indexOf(String(usuarioLogado.id)) >= 0;
+  return false;
+}
+function _aplicarCustoEntEdita(valor){
+  const o = _parseCustoEntEdita(valor);
+  custoEntEditaModo = o.modo; custoEntEditaIds = o.ids;
+  try{ localStorage.setItem(CUSTO_ENT_EDITA_CHAVE, (o.modo==='todos') ? '1' : (o.modo==='especificos' ? JSON.stringify({ids:o.ids}) : '0')); }catch(e){}
+  try{ _renderCustoEntEditaUI(); }catch(e){}
+}
+/** Desenha a caixa de configuração (select de modo + lista de entregadores) na aba Custo das Configurações */
+function _renderCustoEntEditaUI(){
+  const sel = document.getElementById('selCustoEntEdita');
+  const box = document.getElementById('custoEntEditaLista');
+  if(sel) sel.value = custoEntEditaModo;
+  if(!box) return;
+  if(custoEntEditaModo !== 'especificos'){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const esc = (t)=> String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const lista = (cacheEntregadores||[]).filter(e => _entAtivo(e) && !(e.is_master===true||e.is_master===1||String(e.is_master).toLowerCase()==='true'));
+  box.style.display = 'block';
+  if(!lista.length){ box.innerHTML = '<div style="font-size:11px;color:#8b93a7;padding:6px 2px">Nenhum entregador ativo na lista.</div>'; return; }
+  box.innerHTML = lista.map(e => {
+    const id = String(e.id);
+    const marcado = custoEntEditaIds.indexOf(id) >= 0 ? ' checked' : '';
+    return `<label style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #2c3340;border-radius:10px;margin-top:6px;background:#12161e;cursor:pointer;font-size:13px;color:#e6e8ef">
+      <input type="checkbox" class="chkCustoEntEditaId" value="${esc(id)}"${marcado} onchange="salvarCustoEntregadorEdita()" style="width:18px;height:18px;flex:none"/>
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(e.nome||'')}</span>
+    </label>`;
+  }).join('');
+}
+async function carregarCustoEntregadorEdita(semRender){
   const client = getSb();
-  if(!client) return custoEntregadorEdita;
+  if(!client) return;
   try{
+    const antes = custoEntregadorPodeEditar();
     const {data, error} = await client.from('app_config').select('valor').eq('chave', CUSTO_ENT_EDITA_CHAVE).maybeSingle();
     if(!error){
-      const novo = !!(data && String(data.valor) === '1');
-      const mudou = novo !== custoEntregadorEdita;
-      _aplicarCustoEntEdita(novo);
-      if(mudou && usuarioLogado && !usuarioLogado.isMaster && abaEntregadorAtual === 'custo'){ try{ renderAbaCusto(); }catch(e){} }
+      _aplicarCustoEntEdita(data ? data.valor : '0');
+      if(!semRender && antes !== custoEntregadorPodeEditar() && usuarioLogado && !usuarioLogado.isMaster && abaEntregadorAtual === 'custo'){ try{ renderAbaCusto(); }catch(e){} }
+    }
+    if(usuarioLogado && usuarioLogado.isMaster && !(cacheEntregadores||[]).length){
+      try{ await carregarEntregadoresDoBanco(); _renderCustoEntEditaUI(); }catch(e){}
     }
   }catch(e){ console.warn('carregarCustoEntregadorEdita', e); }
-  return custoEntregadorEdita;
 }
-async function salvarCustoEntregadorEdita(marcado){
-  const chk = document.getElementById('chkCustoEntEdita');
+/** Lê a tela (modo + entregadores marcados) e grava no app_config */
+function onChangeModoCustoEntEdita(){
+  const sel = document.getElementById('selCustoEntEdita');
+  const modoNovo = sel ? sel.value : 'nenhum';
+  if(modoNovo === 'especificos' && !(cacheEntregadores||[]).length){ try{ carregarEntregadoresDoBanco().then(()=>_renderCustoEntEditaUI()); }catch(e){} }
+  salvarCustoEntregadorEdita().then(()=>{ try{ _renderCustoEntEditaUI(); }catch(e){} });
+}
+async function salvarCustoEntregadorEdita(){
   const st = document.getElementById('custoEntEditaStatus');
   if(!usuarioLogado || !usuarioLogado.isMaster){
-    if(chk) chk.checked = custoEntregadorEdita;
+    try{ _renderCustoEntEditaUI(); }catch(e){}
     alert('Apenas o Administrador pode alterar esta configuração');
     return;
   }
+  const sel = document.getElementById('selCustoEntEdita');
+  const modo = sel ? sel.value : custoEntEditaModo;
+  let valor = '0';
+  if(modo === 'todos') valor = '1';
+  else if(modo === 'especificos'){
+    let ids;
+    if(modo !== custoEntEditaModo){ ids = custoEntEditaIds.slice(); }   // acabou de trocar para "específicos": mantém a seleção anterior
+    else ids = Array.from(document.querySelectorAll('.chkCustoEntEditaId:checked')).map(c => String(c.value));
+    valor = JSON.stringify({ ids: ids });
+  }
+  _aplicarCustoEntEdita(valor);
   const client = getSb();
-  _aplicarCustoEntEdita(marcado);
   if(!client){ if(st){ st.textContent = 'Salvo só neste aparelho (Supabase não configurado)'; st.style.color = '#f0c14a'; } return; }
   if(st){ st.textContent = 'Salvando...'; st.style.color = '#8b93a7'; }
   try{
-    const {error} = await client.from('app_config').upsert({chave: CUSTO_ENT_EDITA_CHAVE, valor: marcado ? '1' : '0', atualizado_em: new Date().toISOString()}, {onConflict:'chave'});
+    const {error} = await client.from('app_config').upsert({chave: CUSTO_ENT_EDITA_CHAVE, valor: valor, atualizado_em: new Date().toISOString()}, {onConflict:'chave'});
     if(error) throw error;
-    if(st){ st.textContent = marcado ? '✓ Entregadores podem editar o valor' : '✓ Edição bloqueada em ruas com valor consolidado'; st.style.color = '#3dcc8a'; }
+    if(st){
+      const n = custoEntEditaIds.length;
+      st.textContent = custoEntEditaModo==='todos' ? '✓ Todos os entregadores podem editar o valor'
+        : custoEntEditaModo==='especificos' ? ('✓ ' + (n ? n + ' entregador(es) liberado(s)' : 'Nenhum entregador marcado ainda'))
+        : '✓ Edição bloqueada em ruas com valor consolidado';
+      st.style.color = '#3dcc8a';
+    }
   }catch(e){
     console.warn('salvarCustoEntregadorEdita', e);
     if(st){ st.textContent = 'Falhou ao salvar: ' + (e.message || e); st.style.color = '#ff6b6b'; }
@@ -6067,7 +6137,8 @@ function _htmlSelectCusto(pedidoId, valorAtual, bloqueado, travado){
   const isEnt = !!(usuarioLogado && !usuarioLogado.isMaster);
   const travNum = (travado != null && !isNaN(Number(travado))) ? Number(travado) : null;
   // Entregador: valor consolidado da rua → select travado (não altera)
-  const editaLivre = isEnt && !!custoEntregadorEdita;   // Master liberou: entregador escolhe entre os valores cadastrados
+  // Master: sempre escolhe entre os valores cadastrados (enquanto não enviado). Entregador: só se o Master liberou (todos ou ele especificamente)
+  const editaLivre = custoEntregadorPodeEditar();
   const travaEntregador = isEnt && travNum != null && !bloqueado && !editaLivre;
   const dis = (bloqueado || travaEntregador) ? ' disabled' : '';
   // Mantém lógica antiga de opções: só o valor consolidado quando travado no cadastro
@@ -6093,13 +6164,15 @@ function _htmlSelectCusto(pedidoId, valorAtual, bloqueado, travado){
     }
     return html;
   }
+  // Rua com valor consolidado liberada para edição: sem valor definido, o do cadastro vem pré-selecionado
+  const atualSel = (atual == null && travNum != null && !bloqueado && editaLivre) ? travNum : atual;
   opts.forEach(o=>{
     const v = Number(o.custo);
-    const sel = (atual != null && !isNaN(atual) && Math.abs(atual - v) < 0.001) ? ' selected' : '';
+    const sel = (atualSel != null && !isNaN(atualSel) && Math.abs(atualSel - v) < 0.001) ? ' selected' : '';
     html += `<option value="${o.id}" data-custo="${v}"${sel}>R$ ${v.toFixed(2)}</option>`;
   });
-  if(atual != null && !isNaN(atual) && !opts.some(o=> Math.abs(Number(o.custo)-atual) < 0.001)){
-    html += `<option value="__manual_${atual}" data-custo="${atual}" selected>R$ ${atual.toFixed(2)} (atual)</option>`;
+  if(atualSel != null && !isNaN(atualSel) && !opts.some(o=> Math.abs(Number(o.custo)-atualSel) < 0.001)){
+    html += `<option value="__manual_${atualSel}" data-custo="${atualSel}" selected>R$ ${atualSel.toFixed(2)} (${atual==null?'cadastro':'atual'})</option>`;
   }
   html += `</select>`;
   return html;
@@ -6914,7 +6987,7 @@ async function renderAbaCusto(){
     await carregarOpcoesCusto();
   }
   await carregarRuasTravaCusto();   // ruas com valor único (trava do card)
-  try{ await carregarCustoEntregadorEdita(); }catch(e){}   // Master pode ter liberado/bloqueado a edição
+  try{ await carregarCustoEntregadorEdita(true); }catch(e){}   // Master pode ter liberado/bloqueado a edição
 
   const dataAlvo = getDataFiltroCustoEnt();
   const _recarregou = await _garantirDiaCompletoCusto(dataAlvo);
@@ -6994,7 +7067,7 @@ async function renderAbaCusto(){
       <div class="ci-row">
         ${_htmlSelectCusto(p.id, val, pedBloq, trav)}
       </div>
-      <div id="custoSt_${p.id}" style="font-size:10px;color:#8b93a7;min-height:12px">${pedBloq?'<i class=uii-slock></i> Bloqueado após envio':(trav!=null?(custoEntregadorEdita?'<i class=uii-spin></i> Valor do cadastro (você pode alterar)':(_extrairNumeroCasa(end)!=null?'<i class=uii-spin></i> Valor consolidado':'<i class=uii-spin></i> RUA COM VALOR CONSOLIDADO')):'')}</div>
+      <div id="custoSt_${p.id}" style="font-size:10px;color:#8b93a7;min-height:12px">${pedBloq?'<i class=uii-slock></i> Bloqueado após envio':(trav!=null?(custoEntregadorPodeEditar()?'<i class=uii-spin></i> Valor do cadastro (você pode alterar)':(_extrairNumeroCasa(end)!=null?'<i class=uii-spin></i> Valor consolidado':'<i class=uii-spin></i> RUA COM VALOR CONSOLIDADO')):'')}</div>
     </div>`;
   }
 
@@ -7491,7 +7564,7 @@ function onChangeCustoPedido(pedidoId){
   }
   // Valor consolidado da rua: não permite alteração pelo entregador
   try{
-    if(p && !custoEntregadorEdita && typeof _valorTravadoRua === 'function'){
+    if(p && !custoEntregadorPodeEditar() && typeof _valorTravadoRua === 'function'){
       const tv = _valorTravadoRua([p]);
       if(tv != null && !isNaN(Number(tv))){
         avisoValorConsolidadoTravado();
