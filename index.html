@@ -1326,7 +1326,7 @@ i.anim-rota{animation:iconeMotoPassaBg 3.6s ease-in-out infinite}
 <div class="hdr-left">
 <div class="hdr-logo-col">
 <div class="logo" aria-label="A Batataria"><div class="logo-marca logo-bat" role="img" aria-label="A Batataria"></div></div>
-<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 191226.110506</span>
+<span id="appVersao" title="Versão do arquivo (DDMMAA.HHMMSS)" style="font-size:10px;color:#5a657a;font-weight:700;letter-spacing:0.04em;white-space:nowrap;line-height:1">VER 191226.114406</span>
 </div>
 <span id="userBadge" style="font-size:11px;background:#0e1118;border:1px solid #2c3340;padding:4px 8px;border-radius:999px;color:#f0c14a"></span>
 <span id="modoBadge" style="font-size:11px;color:#5a657a;font-weight:800;letter-spacing:0.04em;margin-left:2px;padding:3px 8px;border-radius:999px;border:1px solid transparent"></span>
@@ -1625,6 +1625,14 @@ Pedidos <b>finalizados</b> em <b style="color:#ff6b6b">DINHEIRO</b> que ainda n�
 </div>
 <button class="btn primary" onclick="addCustoEntrega()" style="padding:12px 16px;font-weight:900"><i class=uii-plusg></i> Cadastrar</button>
 </div>
+<label id="custoEntEditaBox" style="display:flex;gap:10px;align-items:flex-start;background:#0e1118;border:1px solid #2c3340;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer">
+<input type="checkbox" id="chkCustoEntEdita" onchange="salvarCustoEntregadorEdita(this.checked)" style="width:20px;height:20px;flex:none;margin-top:1px"/>
+<span style="flex:1;min-width:0">
+<span style="display:block;font-size:13px;font-weight:800;color:#e6e8ef">Permitir que o entregador edite o valor da entrega</span>
+<span style="display:block;font-size:11px;color:#8b93a7;line-height:1.4;margin-top:3px">Marcado: qualquer entregador pode escolher o valor de cada entrega entre os valores cadastrados abaixo, inclusive em ruas com valor consolidado (o valor do cadastro vem pré-selecionado). Desmarcado: ruas com valor consolidado ficam travadas para o entregador.</span>
+<span id="custoEntEditaStatus" style="display:block;font-size:11px;color:#8b93a7;margin-top:4px;min-height:14px"></span>
+</span>
+</label>
 <div id="custoStatus" style="font-size:11px;color:#8b93a7;text-align:center;margin-bottom:8px;min-height:16px"></div>
 <div id="listaCustosEntrega"></div>
 </div>
@@ -3627,11 +3635,11 @@ function trocarAba(aba){
     if(btn) btn.className = 'tab'+(aba===a?' active':'');
   });
   if(aba==='modo'){ carregarModoGlobal(); }
-  if(aba==='custo'){ carregarCustosEntrega(); }
+  if(aba==='custo'){ carregarCustosEntrega(); carregarCustoEntregadorEdita(); }
   if(aba==='horarios'){ carregarHorarios(); }
   if(aba==='funcoes'){ carregarListaFuncoesAbas(); }
   if(aba==='clientes'){ carregarClientesCodigos(false); }
-  if(aba==='enderecos'){ carregarEnderecosConfig(false); }
+  if(aba==='enderecos'){ carregarEnderecosConfig(!_endCarregado || (Date.now() - _endCarregadoEm) > 20000); }
   if(aba==='alertas'){ carregarAlertasConfig(); }
   if(aba==='mapa'){ carregarCfgMapaCidadeUI(); }
   if(aba==='premios'){ try{ carregarPremiosConfig(); }catch(e){ console.warn(e); } }
@@ -3960,6 +3968,8 @@ let _endTodos = [];       // [{id, rua, chave, valor, faixas:[{de,valor}], amost
 let _endFiltrados = [];
 let _endPagina = 1;
 let _endCarregado = false;
+let _endCarregadoEm = 0;      // quando a lista foi lida do banco (ms)
+let _endModoParecidas = false; // busca sem resultado exato: mostrando ruas parecidas
 let _endBuscaTimer = null;
 let _endTemColunas = false;   // colunas faixas/amostras existem no banco?
 
@@ -4192,6 +4202,7 @@ async function carregarEnderecosConfig(forcar){
     }));
     _endOrdenar();
     _endCarregado = true;
+    _endCarregadoEm = Date.now();
     _endPreencherNovoValorSelect();
     enderecosAplicarFiltro(true);
     _endCarregarOrigens(forcar);
@@ -4206,7 +4217,21 @@ function enderecosBuscaDigitou(){
 }
 function enderecosAplicarFiltro(voltarPrimeira){
   const q = _endNormBusca((document.getElementById('endBusca')||{}).value||'');
+  _endModoParecidas = false;
   _endFiltrados = !q ? _endTodos.slice() : _endTodos.filter(r => r.chave.includes(q));
+  /* Rua nova (ex.: criada no envio de custo de um entregador) não está na lista em memória: relê do banco uma vez */
+  if(q && !_endFiltrados.length && (Date.now() - _endCarregadoEm) > 5000){
+    try{ carregarEnderecosConfig(true); }catch(e){}
+    return;
+  }
+  /* Sem resultado exato: mostra cadastros parecidos (o card de custo também casa ruas por semelhança) */
+  if(q && !_endFiltrados.length){
+    const tq = _tokensRuaNucleo(q);
+    if(tq.length){
+      _endFiltrados = _endTodos.filter(r => _tokensRuaNucleo(r.chave).some(t => tq.includes(t)));
+      _endModoParecidas = _endFiltrados.length > 0;
+    }
+  }
   if(voltarPrimeira) _endPagina = 1;
   enderecosRender();
 }
@@ -4227,9 +4252,12 @@ function enderecosRender(){
   const fatia = _endFiltrados.slice(ini, ini + END_POR_PAGINA);
   if(st){
     st.style.color = '#8b93a7';
-    st.textContent = _endFiltrados.length === _endTodos.length
-      ? (_endTodos.length + ' rua(s) cadastrada(s)')
-      : (_endFiltrados.length + ' de ' + _endTodos.length + ' rua(s)');
+    st.textContent = _endModoParecidas
+      ? ('Nenhuma rua com esse nome exato — mostrando ' + _endFiltrados.length + ' parecida(s)')
+      : (_endFiltrados.length === _endTodos.length
+        ? (_endTodos.length + ' rua(s) cadastrada(s)')
+        : (_endFiltrados.length + ' de ' + _endTodos.length + ' rua(s)'));
+    if(_endModoParecidas) st.style.color = '#f0c14a';
   }
   if(lista){
     if(!fatia.length){
@@ -5219,6 +5247,50 @@ let turnosRota = {jantar:true, almoco:true}; // turnos abertos na aba Em rota
 let filtroCustoEnt = 'hoje';
 let dataSelCustoEnt = null;
 let cacheOpcoesCusto = []; // valores de config_custo_entregas
+/* Configuração global (app_config.custo_entregador_edita): entregador pode trocar o valor mesmo em rua com valor consolidado */
+const CUSTO_ENT_EDITA_CHAVE = 'custo_entregador_edita';
+let custoEntregadorEdita = (function(){ try{ return localStorage.getItem(CUSTO_ENT_EDITA_CHAVE) === '1'; }catch(e){ return false; } })();
+function _aplicarCustoEntEdita(v){
+  custoEntregadorEdita = !!v;
+  try{ localStorage.setItem(CUSTO_ENT_EDITA_CHAVE, custoEntregadorEdita ? '1' : '0'); }catch(e){}
+  const chk = document.getElementById('chkCustoEntEdita');
+  if(chk) chk.checked = custoEntregadorEdita;
+}
+async function carregarCustoEntregadorEdita(){
+  const client = getSb();
+  if(!client) return custoEntregadorEdita;
+  try{
+    const {data, error} = await client.from('app_config').select('valor').eq('chave', CUSTO_ENT_EDITA_CHAVE).maybeSingle();
+    if(!error){
+      const novo = !!(data && String(data.valor) === '1');
+      const mudou = novo !== custoEntregadorEdita;
+      _aplicarCustoEntEdita(novo);
+      if(mudou && usuarioLogado && !usuarioLogado.isMaster && abaEntregadorAtual === 'custo'){ try{ renderAbaCusto(); }catch(e){} }
+    }
+  }catch(e){ console.warn('carregarCustoEntregadorEdita', e); }
+  return custoEntregadorEdita;
+}
+async function salvarCustoEntregadorEdita(marcado){
+  const chk = document.getElementById('chkCustoEntEdita');
+  const st = document.getElementById('custoEntEditaStatus');
+  if(!usuarioLogado || !usuarioLogado.isMaster){
+    if(chk) chk.checked = custoEntregadorEdita;
+    alert('Apenas o Administrador pode alterar esta configuração');
+    return;
+  }
+  const client = getSb();
+  _aplicarCustoEntEdita(marcado);
+  if(!client){ if(st){ st.textContent = 'Salvo só neste aparelho (Supabase não configurado)'; st.style.color = '#f0c14a'; } return; }
+  if(st){ st.textContent = 'Salvando...'; st.style.color = '#8b93a7'; }
+  try{
+    const {error} = await client.from('app_config').upsert({chave: CUSTO_ENT_EDITA_CHAVE, valor: marcado ? '1' : '0', atualizado_em: new Date().toISOString()}, {onConflict:'chave'});
+    if(error) throw error;
+    if(st){ st.textContent = marcado ? '✓ Entregadores podem editar o valor' : '✓ Edição bloqueada em ruas com valor consolidado'; st.style.color = '#3dcc8a'; }
+  }catch(e){
+    console.warn('salvarCustoEntregadorEdita', e);
+    if(st){ st.textContent = 'Falhou ao salvar: ' + (e.message || e); st.style.color = '#ff6b6b'; }
+  }
+}
 
 function getDataFiltroCustoEnt(){
   if(filtroCustoEnt==='ontem') return getOntemSP();
@@ -5872,7 +5944,7 @@ async function carregarRuasTravaCusto(forcar){
       if(!k || isNaN(v)) return;
       const fx = temCols ? _normFaixas(r.faixas) : [];
       const m = mapa[k];
-      if(!m) mapa[k] = { v: v, faixas: fx, conflito: false };
+      if(!m) mapa[k] = { v: v, faixas: fx, conflito: false, k: k };
       else {
         // duplicata com valor base ou faixas diferentes → rua não consolidada (sem trava)
         const fxDiff = JSON.stringify(m.faixas) !== JSON.stringify(fx);
@@ -5978,16 +6050,28 @@ function _valorTravadoRua(membros){
   return alvo;
 }
 
+/** Se o valor consolidado veio de uma rua cadastrada com nome DIFERENTE (casamento por semelhança), devolve um aviso. */
+function _htmlRuaSemelhante(end){
+  try{
+    const k = _chaveRuaCusto(end);
+    if(!k) return '';
+    const e = _buscarEntradaRuaMapa(_ruasTravaCache.mapa, k, true);
+    if(!e || !e.k || e.k === k) return '';
+    return ' · <span style="color:#f0c14a" title="Valor vindo de rua parecida">cadastro: ' + String(e.k).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</span>';
+  }catch(err){ return ''; }
+}
+
 function _htmlSelectCusto(pedidoId, valorAtual, bloqueado, travado){
   const opts = cacheOpcoesCusto || [];
   const atual = (valorAtual != null && valorAtual !== '') ? Number(valorAtual) : null;
   const isEnt = !!(usuarioLogado && !usuarioLogado.isMaster);
   const travNum = (travado != null && !isNaN(Number(travado))) ? Number(travado) : null;
   // Entregador: valor consolidado da rua → select travado (não altera)
-  const travaEntregador = isEnt && travNum != null && !bloqueado;
+  const editaLivre = isEnt && !!custoEntregadorEdita;   // Master liberou: entregador escolhe entre os valores cadastrados
+  const travaEntregador = isEnt && travNum != null && !bloqueado && !editaLivre;
   const dis = (bloqueado || travaEntregador) ? ' disabled' : '';
   // Mantém lógica antiga de opções: só o valor consolidado quando travado no cadastro
-  const trav = (!bloqueado && travNum != null) ? travNum : null;
+  const trav = (!bloqueado && travNum != null && !editaLivre) ? travNum : null;
   let html = `<select id="selCusto_${pedidoId}" onchange="onChangeCustoPedido('${pedidoId}')"${dis}>`;
   if(!travaEntregador) html += `<option value="">— escolher —</option>`;
   if(trav != null){
@@ -6467,7 +6551,7 @@ function _htmlCardCustoMaster(p){
       : `<span style="font-size:10px;color:#8b93a7">sem valor</span>`;
   }
   const stTxt = pedBloq ? '<i class=uii-slock></i> Bloqueado após envio (reabra o turno para alterar)'
-    : (trav!=null ? (_extrairNumeroCasa(end)!=null ? '📌 Valor consolidado' : '📌 RUA COM VALOR CONSOLIDADO') : '');
+    : (trav!=null ? (_extrairNumeroCasa(end)!=null ? '📌 Valor consolidado' : '📌 RUA COM VALOR CONSOLIDADO') : '') + (trav!=null && !pedBloq ? _htmlRuaSemelhante(end) : '');
   return `<div class="custo-item${pedBloq?' ok':''}${_enderecoAlterado(p)?' alterado':''}" id="custoMasterItem_${p.id}">
     <div class="ci-top">
       <div>
@@ -6830,6 +6914,7 @@ async function renderAbaCusto(){
     await carregarOpcoesCusto();
   }
   await carregarRuasTravaCusto();   // ruas com valor único (trava do card)
+  try{ await carregarCustoEntregadorEdita(); }catch(e){}   // Master pode ter liberado/bloqueado a edição
 
   const dataAlvo = getDataFiltroCustoEnt();
   const _recarregou = await _garantirDiaCompletoCusto(dataAlvo);
@@ -6909,7 +6994,7 @@ async function renderAbaCusto(){
       <div class="ci-row">
         ${_htmlSelectCusto(p.id, val, pedBloq, trav)}
       </div>
-      <div id="custoSt_${p.id}" style="font-size:10px;color:#8b93a7;min-height:12px">${pedBloq?'<i class=uii-slock></i> Bloqueado após envio':(trav!=null?(_extrairNumeroCasa(end)!=null?'<i class=uii-spin></i> Valor consolidado':'<i class=uii-spin></i> RUA COM VALOR CONSOLIDADO'):'')}</div>
+      <div id="custoSt_${p.id}" style="font-size:10px;color:#8b93a7;min-height:12px">${pedBloq?'<i class=uii-slock></i> Bloqueado após envio':(trav!=null?(custoEntregadorEdita?'<i class=uii-spin></i> Valor do cadastro (você pode alterar)':(_extrairNumeroCasa(end)!=null?'<i class=uii-spin></i> Valor consolidado':'<i class=uii-spin></i> RUA COM VALOR CONSOLIDADO')):'')}</div>
     </div>`;
   }
 
@@ -7406,7 +7491,7 @@ function onChangeCustoPedido(pedidoId){
   }
   // Valor consolidado da rua: não permite alteração pelo entregador
   try{
-    if(p && typeof _valorTravadoRua === 'function'){
+    if(p && !custoEntregadorEdita && typeof _valorTravadoRua === 'function'){
       const tv = _valorTravadoRua([p]);
       if(tv != null && !isNaN(Number(tv))){
         avisoValorConsolidadoTravado();
@@ -20369,6 +20454,9 @@ function ouvir(){
         console.log('Modo global alterado:', payload.new.valor);
         aplicarModoNaUI(payload.new.valor);
       }
+      if(payload.new && payload.new.chave===CUSTO_ENT_EDITA_CHAVE){
+        try{ carregarCustoEntregadorEdita(); }catch(e){}
+      }
       if(payload.new && payload.new.chave==='rota_uniao'){
         try{ _aplicarRotaUniaoRemota(payload.new.valor); }catch(e){}
       }
@@ -20381,6 +20469,7 @@ function ouvir(){
     })
     .subscribe();
   carregarModoGlobal();
+  try{ carregarCustoEntregadorEdita(); }catch(e){}
 }
 
 // =================== WATCHDOG DO MODO DE CONFIRMAÇÃO ===================
